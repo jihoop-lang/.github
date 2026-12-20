@@ -1,0 +1,33 @@
+// Test the tools users actually install, with no writes to their jpm prefix.
+import "@std/path.jhps" as path
+let workspace = path.absolute("..")
+let work = args[0]
+let prefix = work + "/prefix"
+let vars = env()
+vars.HOME = work
+vars.JPM_PREFIX = prefix
+vars.JPM_CATALOG = workspace + "/jpm/registry.jpm"
+vars.PATH = prefix + "/bin:" + vars.PATH
+let jpm = workspace + "/jpm/out/jpm"
+fn checked(cmd, dir = work) {
+    let proc = run(cmd, {"cwd": dir, "env": vars, "timeout_ms": 60000})
+    assert(proc.status == 0, "{cmd}: {proc.stderr}")
+    proc.stdout
+}
+let registry = checked([jpm, "search"])
+for name in ["jihoop", "jihoop-script", "libmath", "tui", "jpm", "jsh", "folio", "jtop"] {
+    assert(name + "\t" in registry, name)
+}
+for name in ["jsh", "folio"] {
+    checked([jpm, "install", workspace + "/" + name, "--offline"])
+}
+checked([jpm, "install", workspace + "/jihoop-script/examples/script/top.jhps", "--name", "jtop", "--offline"])
+let pipeline = "echo red blue red | jtop 1"
+let plan = checked(["jsh", "--plan", pipeline])
+assert("builtin echo" in plan && prefix + "/bin/jtop" in plan)
+assert(checked(["jsh", "-c", pipeline]) == "red 2\n")
+assert(checked(["jsh", "-c", "jihoop-script -c 'println(sum(range(10)))'"]) == "45\n")
+checked(["jsh", "-c", "folio init manual"])
+checked(["jsh", "-c", "folio build"], work + "/manual")
+assert(is_file(work + "/manual/dist/search.json"))
+println("Local jpm installs, jsh plans, Script pipelines and Folio manual passed")

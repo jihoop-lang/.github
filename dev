@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+case ${1:-test} in
+    test)
+        if [ -x ../jihoop/out/jihoop ]; then export PATH="$PWD/../jihoop/out:$PATH"; fi
+        if [ -x ../jihoop-script/out/jihoop-script ]; then export PATH="$PWD/../jihoop-script/out:$PATH"; fi
+        work=$(mktemp -d)
+        trap 'rm -rf "$work"' EXIT
+        jihoop-script tests/ecosystem.jhps "$work"
+        ;;
+    *) echo 'usage: ./dev test' >&2; exit 2 ;;
+esac
