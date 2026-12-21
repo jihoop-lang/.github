@@ -66,7 +66,7 @@ if opts.sites {
     check("jsh", "./tests/site")
     if math {
         check("libmath", "./site/build")
-        check("libmath", "python3", "-B", "tests/site.py")
+        check("libmath", script, "site/builder/test.jhps")
         check("libmath", "node", "tests/playground.mjs")
     }
     if is_dir(root + "/jihoop-lang.github.io") {

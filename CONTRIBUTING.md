@@ -31,8 +31,8 @@ It also runs jpm, jsh, Folio and tui under the other Linux architecture.
 Set `QEMU_AARCH64` or `QEMU_X86_64` to the emulator path if it is outside `PATH`.
 Add `--sites` for site builds, downloads, installers and browser examples.
 The site checks use the older Jihoop release pinned by the manual, so
-keep the full Git history. The libmath suites use Python 3. The optional
-libmath and project website checks run when those repositories are present.
+keep the full Git history. The libmath and project website checks run when
+those repositories are present.
 
 ## Improving dependencies through real use
 
