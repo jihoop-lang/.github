@@ -1,0 +1,82 @@
+group cross "Installed compiler and applications on the other Linux ABI with QEMU" optional {
+    before {
+        use installed
+        env "PATH" "${work}/prefix/bin:${path}"
+        prelude `
+            import "@std/testing.jhps" { run_checked }
+            import "@std/path.jhps" as path
+            let host = run_checked(["uname", "-m"]).stdout.trim()
+            let target = {"x86_64": "aarch64", "aarch64": "x86_64"}[host]
+            let runner = env("QEMU_" + target.upper(), "qemu-" + target)
+            let emulator = if "/" in runner { path.absolute(runner) } else { runner }
+            let root = path.absolute(env("JBUILD_ROOT") + "/..")
+            let dir = cwd()
+            let bin = dir + "/bin/"
+            mkdir("bin")
+            fn run_at(argv, at = dir) {
+                run_checked(argv, {"cwd": at, "timeout_ms": 60000}).stdout
+            }
+            fn app(name, argv, at = dir) { run_at([emulator, bin + name] + argv, at) }
+            fn compile(name, file = [], at = dir) {
+                run_at(["jihoop", "build", "--offline", "-O3", "--target", target] +
+                       file + ["-o", bin + name], at)
+            }
+            fn application(name) {
+                compile(name, [], root + "/" + name)
+                assert(app(name, ["--version"]).starts_with(name + " "))
+            }
+        `
+    }
+
+    test jbuild "Read a test plan under an emulated jbuild without compiling or running its steps" {
+        write "build.jbuild" `group hello "Example" { test read "Catalog" { exec "touch" "called" } }`
+        script `
+            application("jbuild")
+            assert("hello/read" in app("jbuild", ["test", "--list"]))
+            assert(!exists("called"))
+        `
+    }
+    test jsh "Pipe shell output through two external programs" {
+        script `
+            application("jsh")
+            assert(app("jsh", ["--private", "--no-config", "-c", "echo hello | tr a-z A-Z | cat"]) == "HELLO\n")
+        `
+    }
+    test jpm "Round trip a local dependency with spaces and Korean in its path" {
+        script `
+            application("jpm")
+            app("jpm", ["init", "한 글 support"])
+            app("jpm", ["init", "client"])
+            let client = dir + "/client"
+            app("jpm", ["deps", "add", "bits", "path", "../한 글 support"], client)
+            assert(app("jpm", ["deps", "list"], client) == "bits\t../한 글 support\n")
+            let source = run_at(["jihoop", "path", "bits"], client)
+            assert(source == dir + "/한 글 support\n" && app("jpm", ["deps", "path", "bits"], client) == source)
+            run_at(["jihoop", "check", "--offline"], client)
+            app("jpm", ["deps", "remove", "bits"], client)
+            assert(app("jpm", ["deps", "list"], client) == "")
+        `
+    }
+    test folio "Build and link a Korean book directory with the packaged runtime" {
+        exec "cp" "-R" "${root}/../folio/runtime" "."
+        script `
+            application("folio")
+            app("folio", ["init", "한글 book"])
+            let book = dir + "/한글 book"
+            app("folio", ["build"], book)
+            assert('href="./boolean/"' in read_text(book + "/dist/index.html"))
+            assert(is_file(book + "/dist/boolean/index.html"))
+        `
+    }
+    test tui "Run the terminal gallery checks for Unicode, keys, frames and labels" {
+        script `
+            application("tui")
+            let tests = root + "/tui/tests/unit.jhp"
+            for name in ["unicode", "keys", "frames", "labels"] {
+                write_text("check.jhp", 'import "' + tests + '" as checks\nfn main() -> i64 {{ checks.' + name + '() }}\n')
+                compile(name, ["check.jhp"])
+                app(name, [])
+            }
+        `
+    }
+}

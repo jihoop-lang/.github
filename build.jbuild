@@ -1,0 +1,95 @@
+// Read from the parent directory, or with jbuild -C .github.
+member jbuild "../jbuild"
+member jihoop "../jihoop"
+member jihoop-script "../jihoop-script"
+member tui "../tui"
+member jpm "../jpm"
+member jsh "../jsh"
+member folio "../folio"
+member gui "../gui" optional
+member libmath "../libmath" optional
+member website "../jihoop-lang.github.io" optional
+
+// Resolve the existing locks from sibling Git histories. This does not
+// move any branch selector or write into an installed jpm prefix.
+build {
+    unset "JIHOOP_LIB"
+    unset "JIHOOP_DOCS"
+    unset "FOLIO_DIR"
+    env "JIHOOP" "${root}/../jihoop/out/jihoop"
+    env "JIHOOP_SCRIPT" "${root}/../jihoop-script/out/jihoop-script"
+    env "PATH" "${root}/../jihoop-script/out:${root}/../jihoop/out:${path}"
+    exec "${self}" "-C" "../jihoop" "build"
+    cwd "../jihoop-script/compiler"
+    exec "jihoop" "fetch" "--local" "jihoop" "../../jihoop"
+    exec "${self}" "-C" ".." "build"
+
+    cwd "../jbuild"
+    exec "jihoop" "fetch" "--local" "jihoop" "../jihoop"
+    cwd "../jihoop/testing/terminal"
+    exec "jihoop" "fetch" "--local" "tui" "../../../tui"
+    cwd "../jsh/testing"
+    exec "jihoop" "fetch" "--local" "tui" "../../tui"
+    cwd "../jpm"
+    exec "jihoop" "fetch" "--local" "jihoop" "../jihoop" "--local" "tui" "../tui"
+    cwd "../jihoop/site/builder"
+    exec "jihoop" "fetch" "--local" "folio" "../../../folio"
+    cwd "../jihoop-script/site/builder"
+    exec "jihoop" "fetch" "--local" "folio" "../../../folio"
+    cwd ".."
+    exec "sh" "-ec" `if test -d libmath; then
+        cd libmath/site/builder
+        jihoop fetch --local jihoop ../../../jihoop --local folio ../../../folio
+    fi`
+    exec "${self}" "-C" "jpm" "build"
+    exec "${self}" "-C" "jsh" "build"
+    exec "${self}" "-C" "folio" "build"
+}
+
+target installed "Stage local compilers and applications in a disposable prefix" {
+    needs build
+    cwd "${work}"
+    unset "JIHOOP_LIB"
+    unset "JIHOOP_DOCS"
+    env "HOME" "${work}"
+    env "JPM_PREFIX" "${work}/prefix"
+    env "JPM_CATALOG" "${root}/../jpm/registry.jpm"
+    env "JIHOOP" "${root}/../jihoop/out/jihoop"
+    env "JIHOOP_SCRIPT" "${root}/../jihoop-script/out/jihoop-script"
+    env "PATH" "${work}/prefix/bin:${root}/../jpm/out:/usr/bin:/bin"
+    exec "jpm" "install" "${root}/../jihoop" "--entry" "compiler/main.jhp" "--name" "jihoop" "--offline"
+    env "JIHOOP" "${work}/prefix/bin/jihoop"
+    exec "jpm" "install" "${root}/../jihoop-script" "--entry" "compiler/main.jhp" "--name" "jihoop-script" "--offline"
+    env "JIHOOP_SCRIPT" "${work}/prefix/bin/jihoop-script"
+    exec "jpm" "install" "${root}/../jpm" "--offline"
+    env "PATH" "${work}/prefix/bin:/usr/bin:/bin"
+    exec "jpm" "install" "${root}/../jbuild" "--offline"
+    exec "jpm" "install" "${root}/../jsh" "--offline"
+    exec "jpm" "install" "${root}/../folio" "--offline"
+    exec "jpm" "install" "${root}/../tui" "--offline"
+    exec "jpm" "install" "${root}/../jihoop-script/examples/script/top.jhps" "--name" "jtop" "--offline"
+}
+
+fixture installed {
+    needs installed
+    cwd "${tmp}"
+    unset "JIHOOP_LIB"
+    unset "JIHOOP_DOCS"
+    env "HOME" "${tmp}"
+    env "PATH" "${work}/prefix/bin:/usr/bin:/bin"
+    env "JIHOOP" "${work}/prefix/bin/jihoop"
+    env "JIHOOP_SCRIPT" "${work}/prefix/bin/jihoop-script"
+    env "JPM_PREFIX" "${work}/prefix"
+    env "JPM_CATALOG" "${root}/../jpm/registry.jpm"
+}
+
+include "tests/installed.jtest"
+include "tests/cross.jtest"
+
+group site "Workspace site prerequisites" optional {
+    test release "Resolve the older manual example from the local Jihoop history" {
+        needs build
+        cwd "../jihoop/site/projects/release"
+        exec "../../../../jihoop/out/jihoop" "fetch" "--local" "release" "../../.."
+    }
+}

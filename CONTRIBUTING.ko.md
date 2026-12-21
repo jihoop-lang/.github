@@ -8,29 +8,87 @@
 ```sh
 mkdir jihoop-project
 cd jihoop-project
-for name in .github jihoop jihoop-script tui jpm jsh folio libmath jihoop-lang.github.io; do
+for name in .github jbuild jihoop jihoop-script tui gui jpm jsh folio libmath jihoop-lang.github.io; do
     git clone "https://github.com/jihoop-lang/$name.git"
 done
 ln -s .github/AGENTS.md AGENTS.md
-./.github/dev prepare
-./.github/dev test
+./jbuild/bootstrap
+export PATH="$PWD/jbuild/out:$PATH"
+jbuild build
+jbuild test installed
 ```
 
-공통 [에이전트 지침](AGENTS.md)은 .github 저장소에 있습니다. 작업 공간에
-기존 지침이 있으면 그대로 두고 필요한 경우 공통 지침 링크를 추가하세요.
-`prepare`는 시드로 Jihoop을 빌드하고 Script를 준비한 뒤 옆 저장소에서
-잠금 파일에 지정된 커밋을 가져와 앱을 빌드합니다. 사용자가 설치한 도구는
-그대로 둡니다. `test`는 임시 경로에 두 컴파일러와 라이브러리, 앱을 설치합니다.
-Script의 네이티브 연동, 올바른 증명과 잘못된 증명의 구분, jsh 파이프라인,
-Folio 설명서 빌드를 확인합니다.
+공통 [에이전트 지침](AGENTS.md)은 .github 저장소에 있습니다. 기존 작업 공간 지침이
+있으면 그대로 사용하세요. `./jbuild/bootstrap`은 Jihoop에 포함된 시드만으로
+jbuild를 만듭니다. `jbuild build`는 각 잠금 파일의 커밋을 이웃 저장소의 Git
+이력에서 가져와 두 언어와 앱을 빌드합니다. `jbuild test installed`는 임시 경로에
+컴파일러와 라이브러리, jbuild, jpm, jsh, Folio를 설치해 함께 검사합니다.
+사용자가 설치한 도구는 그대로 둡니다.
 
-`./.github/dev verify`는 준비부터 네이티브 테스트와 설치 검증까지 실행합니다.
-Node와 QEMU로 다른 타깃도 확인하려면 `--cross`를 추가하세요. 이때 다른 Linux
-아키텍처에서 jpm, jsh, Folio, tui도 실행합니다. 에뮬레이터가 `PATH`에 없으면
-`QEMU_AARCH64` 또는 `QEMU_X86_64`에 경로를 지정하세요. 사이트 빌드,
-다운로드, 설치 프로그램과 브라우저 예제는 `--sites`로 확인합니다.
-사이트에 예전 Jihoop 릴리스가 필요한 예제가 있으므로 전체 Git 이력을
-받아 두세요. libmath와 프로젝트 웹사이트 검사는 해당 저장소가 있을 때 실행합니다.
+## 테스트 찾고 실행하기
+
+작업 공간 루트에서는 [테스트 계획](build.jbuild)에 등록한 저장소를 함께 볼 수 있습니다.
+처음 한 번 빌드한 뒤에는 아래 명령을 원하는 순서로 실행하세요.
+
+```sh
+jbuild test --groups
+jbuild test --list
+jbuild test --list --filter Unicode
+jbuild test --show jsh:terminal/editing
+jbuild test jsh:terminal/editing
+jbuild test jsh:terminal tui:unit
+jbuild test jsh
+jbuild -C jsh test terminal/editing
+jbuild test
+```
+
+첫 네 명령은 목록과 정의만 읽습니다. `--list`는 각 항목의 파일과 줄 번호를,
+`--show`는 공통 준비 과정, 입력과 기대 결과까지 보여줍니다. 여러 이름을 함께
+지정해도 같은 검사는 한 번만 실행합니다. 저장소 안에서는 앞의 저장소 이름을
+뺍니다. 다른 도구에서 목록을 읽을 때는 `jbuild test --json`을 쓰세요.
+
+진입점과 의존성은 `jihoop.jihoop`에 그대로 두고 테스트는 `build.jbuild`에 묶음별로
+등록하세요. 내용이 길어지면 주제에 따라 `.jtest` 파일로 나누고 `include`로
+연결합니다. 항목마다 확인할 동작을 설명하고 기대 결과를 적습니다.
+`jihoop init`으로 만든 프로젝트에서는 다음과 같이 `build.jbuild`를 시작할 수 있습니다.
+
+```text
+group greeting "명령줄 인사" {
+    test hello "기본 인사를 한 줄로 출력한다" {
+        run stdout "Hello, jihoop!\n" stderr ""
+    }
+}
+```
+
+`jbuild test greeting/hello`로 이 항목만 검사할 수 있습니다.
+표 형식, 네이티브 검사, Script 블록과 공통 준비 과정은
+[jbuild 안내서](https://github.com/jihoop-lang/jbuild/blob/main/README.ko.md)를 참고하세요.
+
+## 검증 범위
+
+`jbuild test`는 설치 검사를 포함한 모든 기본 묶음을 실행합니다. 전체 이력이 있는 Git
+저장소와 가상 터미널, curl, Node.js, 기본 Linux 도구가 필요합니다. 일부 검사는
+로컬 소켓을 엽니다. gui, libmath와 프로젝트 홈페이지는 저장소가 있을 때 목록에 들어갑니다.
+
+```sh
+jbuild test jihoop:bootstrap libmath:script
+jbuild test :cross
+jbuild test :site
+jbuild test --all
+```
+
+첫 세 명령은 시드와 컴파일러 재현, 독립적인 증명 계산, QEMU와 WASI 대상,
+웹사이트 빌드와 설치 프로그램, 브라우저 워커 검사를 선택합니다.
+`:cross`에서는 다른 Linux 아키텍처로 앱도 실행합니다. 에뮬레이터가 `PATH`에
+없으면 `QEMU_AARCH64` 또는 `QEMU_X86_64`로 지정하세요. 사이트 검사에는
+설명서가 참조하는 예전 릴리스도 사용합니다.
+
+`--all`은 **모든 선택 검사**를 포함합니다. `jbuild test --groups`로 각 묶음의
+요구 사항을 확인하세요. 전체 작업 공간에서는 Agda, C 컴파일러와 Vulkan 헤더,
+Vulkan 드라이버, SPIRV-Tools, Wayland와 X11 디스플레이, Xvfb, xdotool, xwd,
+ImageMagick도 사용합니다. `:browser`는 `NODE_PATH`에서 `playwright-core`와
+`axe-core`를 찾고 `CHROME`으로 지정한 Chromium을 사용합니다. 로컬 Folio가
+브라우저 검사마다 임시 서버를 엽니다.
 
 ## 실제 사용 경험으로 의존성 개선하기
 
@@ -57,14 +115,14 @@ tui에서 글자 경계 계산을 검사하세요. 공통 편집 기능을 tui�
 아래 예제는 지정한 브랜치에 변경 사항을 커밋한 경우입니다. 로컬에서 가져오면
 원본 URL은 유지하고 원격 저장소에 접속하지 않습니다.
 
-jpm의 패키지 탐색 화면에서 쓰는 tui 기능을 바꿨다면 `prepare`를 마친 뒤
+jpm의 패키지 탐색 화면에서 쓰는 tui 기능을 바꿨다면 `jbuild build`를 마친 뒤
 작업 공간 루트에서 다음 명령을 실행하세요.
 
 ```sh
 export JIHOOP="$PWD/jihoop/out/jihoop"
-./tui/dev test
+jbuild -C tui test
 (cd jpm && "$JIHOOP" update tui --local ../tui)
-./jpm/dev test
+jbuild -C jpm test
 ```
 
 Script와 jpm이 모두 쓰는 Jihoop 기능을 변경했다면 두 곳을 함께 갱신합니다.
@@ -73,7 +131,7 @@ Script와 jpm이 모두 쓰는 Jihoop 기능을 변경했다면 두 곳을 함�
 export JIHOOP="$PWD/jihoop/out/jihoop"
 (cd jihoop-script/compiler && "$JIHOOP" update jihoop --local ../../jihoop)
 (cd jpm && "$JIHOOP" update jihoop --local ../jihoop)
-./.github/dev verify
+jbuild test
 ```
 
 기존 잠금 파일을 재현할 때는 `fetch --local 이름 경로`를 씁니다. 빌드 스크립트에서
@@ -86,7 +144,7 @@ export JIHOOP="$PWD/jihoop/out/jihoop"
 
 - 네이티브 프로그램, 증명 커널, Linux 인터페이스에는 jihoop을 사용합니다.
   컴파일러는 별도의 Script 설치 없이도 처음부터 빌드할 수 있어야 합니다.
-- 빌드 자동화, 테스트, 성능 측정은 Jihoop Script로 작성하고 셸 진입점은 짧게 유지합니다.
+- 빌드와 테스트는 jbuild에 등록합니다. 공용 도우미, 여러 단계가 필요한 검사와 성능 측정에는 Jihoop Script를 사용합니다.
   대화형 도구는 [tui의 공용 PTY 도구](https://github.com/jihoop-lang/tui/tree/main/testing)로 검사합니다.
 - 대화형 예제와 파이프라인에는 jsh를 사용합니다. 기본 설정에서 재현할 수 있도록 필요한 프로그램을 명시합니다.
 - 명령을 배포할 때는 [jpm 목록](https://github.com/jihoop-lang/jpm/blob/main/registry.jpm)에 영어와 한국어 설명을 함께 등록합니다.

@@ -1,0 +1,107 @@
+group installed "Local installations with an empty HOME and no user tools" {
+    before { use installed }
+
+    test catalog "Find the compilers, libraries, apps and sample commands in jpm" {
+        exec "jpm" "doctor"
+        exec "jihoop" "--version" contains "jihoop "
+        exec "jihoop-script" "--version" contains "jihoop-script "
+        exec "jbuild" "--version" contains "jbuild "
+        script `
+            import "@std/testing.jhps" { run_checked }
+            let catalog = run_checked(["jpm", "search"]).stdout
+            for name in ["jihoop", "jihoop-script", "jbuild", "libmath", "tui", "jpm", "jsh", "folio", "jtop"] {
+                assert(name + "\t" in catalog, name)
+            }
+        `
+    }
+    test project "Build, run and select a single test with the installed jbuild" {
+        write "jihoop.jihoop" `package "letters" { entry "letters.jhps" }`
+        write "letters.jhps" `println(join(args, "|"))`
+        write "build.jbuild" `group arguments "Word boundaries" {
+    test spaces "Keep spaces" { run "한 글" stdout "한 글\n" }
+    test empty "Keep empty strings" { run "a" "" "b" stdout "a||b\n" }
+}`
+        exec "jbuild" "build"
+        exec "jbuild" "run" "--" "a b" "" stdout "a b|\n"
+        exec "jbuild" "test" "--list" contains "arguments/spaces"
+        exec "jbuild" "test" "arguments/empty" contains "1 passed, 0 failed"
+    }
+    test bridge "Call a native record and an argument vector in direct and compiled Script" {
+        write "sample.jhp" """
+            import std.arena
+            import "@std/script/ffi.jhp" { CString, Argv }
+            import std.bytes { equal }
+            pub struct Sample { code: u8, count: i64 }
+            pub fn contains_name(name: CString, args: Argv) -> bool {
+                return args.len == 1 && args.data[1] == null && equal(name.data, args.data[0])
+            }
+            pub fn sample(code: u8) -> Sample {
+                let a = arena.arena()
+                let value = arena.alloc_one(Sample, a)
+                *value = Sample { code: code, count: code }
+                let result = *value
+                arena.release(a)
+                result
+            }
+            """
+        write "check.jhps" """
+            import "sample.jhp" { sample, contains_name }
+            import "@std/testing.jhps" { run_checked, with_cleanup }
+            let name, value = "code=255".split_once("=")
+            let result = sample(int(value))
+            assert(result[name] == 255 && result.count == 255)
+            assert(contains_name("한 글", ["한 글"]))
+            let events = []
+            let problem = try {
+                with_cleanup(fn(defer) { defer(push, events, "released"); throw "original" })
+            } catch e { e }
+            assert(problem.message == "original" && events == ["released"])
+            run_checked(["jihoop", "--version"])
+            println("bridge ok")
+            """
+        exec "jihoop-script" "run" "--offline" "check.jhps" stdout "bridge ok\n"
+        exec "jihoop-script" "build" "--offline" "check.jhps" "-o" "check"
+        exec "./check" stdout "bridge ok\n"
+    }
+    test proof "Accept a proof and reject its opposite using the local libmath when present" {
+        script """
+            import "@std/testing.jhps" { run_checked }
+            let library = args[0]
+            let parity = is_dir(library)
+            if parity {
+                write_text("local.jpm", 'library "libmath" path ' + json_stringify(library))
+                run_checked(["jpm", "install", "libmath", "--offline"],
+                            {"env": env() | {"JPM_CATALOG": cwd() + "/local.jpm"}})
+            }
+            let proof = if parity {
+                `import "@libmath/algebra/parity.jhp" { oddInt }
+                import "@libmath/data/integer.jhp" { Below }
+                import "@libmath/data/nat.jhp" { zero }
+                theorem minusOneIsOdd : Path(Bool, oddInt(Below(zero)), true) { refl }
+                `
+            } else { "theorem identity : Path(Bool, false, false) {{ refl }}" }
+            write_text("claim.jhp", proof)
+            run_checked(["jihoop", "check", "--offline", "claim.jhp"])
+            let wrong = if parity { proof.replace("true", "false") } else { proof.replace(", false)", ", true)") }
+            write_text("claim.jhp", wrong)
+            run_checked(["jihoop", "check", "--offline", "claim.jhp"], status=1,
+                        diagnostic=if parity { "claim.jhp:4:" } else { "claim.jhp:1:" })
+            """ "${root}/../libmath"
+    }
+    test pipeline "Plan a shell pipeline and count words with the installed Script tool" {
+        exec "jsh" "--plan" "echo red blue red | jtop 1" contains "builtin echo"
+        script `
+            import "@std/testing.jhps" { run_checked }
+            let plan = run_checked(["jsh", "--plan", "echo red blue red | jtop 1"]).stdout
+            assert(env("JPM_PREFIX") + "/bin/jtop" in plan)
+        `
+        exec "jsh" "-c" "echo red blue red | jtop 1" stdout "red 2\n"
+        exec "jsh" "-c" "jihoop-script -c 'println(sum(range(10)))'" stdout "45\n"
+    }
+    test manual "Build a searchable Folio manual from a jsh session" {
+        exec "jsh" "-c" "folio init manual"
+        cwd "${tmp}/manual"
+        exec "jsh" "-c" "folio build"
+        exec "test" "-s" "dist/search.json"
+    }
+}

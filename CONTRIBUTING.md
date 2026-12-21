@@ -8,31 +8,90 @@ clone the repositories as siblings on Linux x86-64 or AArch64.
 ```sh
 mkdir jihoop-project
 cd jihoop-project
-for name in .github jihoop jihoop-script tui jpm jsh folio libmath jihoop-lang.github.io; do
+for name in .github jbuild jihoop jihoop-script tui gui jpm jsh folio libmath jihoop-lang.github.io; do
     git clone "https://github.com/jihoop-lang/$name.git"
 done
 ln -s .github/AGENTS.md AGENTS.md
-./.github/dev prepare
-./.github/dev test
+./jbuild/bootstrap
+export PATH="$PWD/jbuild/out:$PATH"
+jbuild build
+jbuild test installed
 ```
 
 The shared [agent guide](AGENTS.md) lives in the .github checkout. Keep
-any existing workspace guide and link to this one from it if needed.
-`prepare` builds Jihoop from its seed, bootstraps Script, obtains exact
-locked commits from the sibling repositories and builds the applications.
-It leaves the user's installed tools alone. `test` uses a temporary jpm prefix
-to install the compilers, libraries and applications. It builds a native
-Script import, checks a proof and its rejection, runs a pipeline through jsh
-and generates a Folio manual.
+your existing workspace guide if you have one. The first command builds
+jbuild from the bundled Jihoop seed without Script. `jbuild build` then
+builds both languages and the applications, using local Git histories to
+reproduce their locks. `jbuild test installed` installs into a temporary
+prefix and exercises the installed compilers, libraries, jbuild, jpm, jsh
+and Folio together.
 
-`./.github/dev verify` prepares the workspace and runs native suites and the
-installation test. Add `--cross` for the other hosts with Node and QEMU.
-It also runs jpm, jsh, Folio and tui under the other Linux architecture.
-Set `QEMU_AARCH64` or `QEMU_X86_64` to the emulator path if it is outside `PATH`.
-Add `--sites` for site builds, downloads, installers and browser examples.
-The site checks use the older Jihoop release pinned by the manual, so
-keep the full Git history. The libmath and project website checks run when
-those repositories are present.
+## Find and run tests
+
+From the workspace root, [the plan](build.jbuild) names each checkout.
+These commands work in any order after the initial build.
+
+```sh
+jbuild test --groups
+jbuild test --list
+jbuild test --list --filter Unicode
+jbuild test --show jsh:terminal/editing
+jbuild test jsh:terminal/editing
+jbuild test jsh:terminal tui:unit
+jbuild test jsh
+jbuild -C jsh test terminal/editing
+jbuild test
+```
+
+The first four commands only read the catalog. `--list` gives each case
+a source location. `--show` also prints the shared setup, inputs and
+expectations. You can combine selectors, and each matching case runs once.
+For a single checkout, omit the member prefix. For tooling use
+`jbuild test --json`.
+
+Put the entry point and dependencies in `jihoop.jihoop`. Use `build.jbuild`
+for named groups. Split large groups by topic into explicitly included
+`.jtest` files. Describe the behavior and check a result in each case.
+A project created with `jihoop init` can start with this `build.jbuild`.
+
+```text
+group greeting "Command-line greetings" {
+    test hello "Print the default greeting on one line" {
+        run stdout "Hello, jihoop!\n" stderr ""
+    }
+}
+```
+
+Use `jbuild test greeting/hello` to check just that case. See the
+[jbuild guide](https://github.com/jihoop-lang/jbuild) for table rows,
+native checks, Script blocks and shared setup.
+
+## Verification
+
+`jbuild test` runs the regular groups, including installation checks.
+Use Git with full history, a working PTY, curl, Node.js and the usual
+Linux utilities. Some checks open local sockets. The gui, libmath and
+homepage suites join the catalog when their checkouts are present.
+
+```sh
+jbuild test jihoop:bootstrap libmath:script
+jbuild test :cross
+jbuild test :site
+jbuild test --all
+```
+
+The first three commands select the seed and compiler checks, independent
+proof models, QEMU and WASI targets, and site builds with installers and
+browser workers. `:cross` also runs the apps on the other Linux architecture.
+Set `QEMU_AARCH64` or `QEMU_X86_64` if your emulator is outside `PATH`.
+The site checks use the historical release pinned by the manual.
+
+`--all` includes **every** optional group. Run `jbuild test --groups` to
+see the requirements. For a complete workspace these include Agda, C and
+Vulkan headers, a Vulkan driver, SPIRV-Tools, Wayland and X11 displays,
+Xvfb, xdotool, xwd and ImageMagick. For `:browser`, put `playwright-core`
+and `axe-core` on `NODE_PATH` and set `CHROME` to Chromium. The local Folio
+binary starts a loopback preview for each browser check.
 
 ## Improving dependencies through real use
 
@@ -60,13 +119,13 @@ the changes are committed on the declared branch. Local fetches preserve
 the public URL and do not consult the remote.
 
 For a tui change used by the jpm browser, run these commands from the
-workspace root after `prepare`.
+workspace root after `jbuild build`.
 
 ```sh
 export JIHOOP="$PWD/jihoop/out/jihoop"
-./tui/dev test
+jbuild -C tui test
 (cd jpm && "$JIHOOP" update tui --local ../tui)
-./jpm/dev test
+jbuild -C jpm test
 ```
 
 For a Jihoop change used by both Script and jpm, update those two consumers.
@@ -75,7 +134,7 @@ For a Jihoop change used by both Script and jpm, update those two consumers.
 export JIHOOP="$PWD/jihoop/out/jihoop"
 (cd jihoop-script/compiler && "$JIHOOP" update jihoop --local ../../jihoop)
 (cd jpm && "$JIHOOP" update jihoop --local ../jihoop)
-./.github/dev verify
+jbuild test
 ```
 
 Use `fetch --local NAME DIR` to reproduce an existing lock. Use `jihoop path NAME`
@@ -88,8 +147,8 @@ make the referenced commit available in its source repository.
 
 - Use jihoop for native programs, the proof kernel and Linux interfaces.
   Preserve the compiler's independent bootstrap path.
-- Use Jihoop Script for build automation, test cases and benchmarks.
-  Keep shell entry points short. The shared [tui PTY driver](https://github.com/jihoop-lang/tui/tree/main/testing)
+- Define builds and tests in jbuild. Use Jihoop Script for shared helpers,
+  stateful checks and benchmarks. The shared [tui PTY driver](https://github.com/jihoop-lang/tui/tree/main/testing)
   exercises interactive tools under a real terminal.
 - Use jsh for interactive examples and pipelines. Keep examples usable
   with a fresh configuration and spell out the programs they require.
