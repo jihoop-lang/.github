@@ -42,8 +42,7 @@ pub fn contains_name(name: CString, args: Argv) -> bool {
 pub fn sample(code: u8) -> Sample {
     let a = arena.arena()
     let value = arena.alloc_one(Sample, a)
-    value.code = code
-    value.count = code
+    *value = Sample { code: code, count: code }
     let result = *value
     arena.release(a)
     result
@@ -63,8 +62,10 @@ assert(problem.message == "original" && events == ["released"])
 run_checked(["jihoop", "--version"])
 println("bridge ok")
 `)
+let direct = checked([vars.JIHOOP_SCRIPT, "run", "--offline", "check.jhps"])
+assert(direct == "bridge ok\n")
 checked([vars.JIHOOP_SCRIPT, "build", "--offline", "check.jhps", "-o", "check"])
-assert(checked(["./check"]) == "bridge ok\n")
+assert(checked(["./check"]) == direct)
 println("Installed Jihoop and Script compilers, standard libraries and native bridge passed")
 for name in ["jsh", "folio", "tui"] {
     checked([jpm, "install", workspace + "/" + name, "--offline"])
