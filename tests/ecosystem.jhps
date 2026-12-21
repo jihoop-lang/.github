@@ -30,10 +30,14 @@ for name in ["jihoop", "jihoop-script"] {
 vars.PATH = prefix + "/bin:/usr/bin:/bin"
 checked([jpm, "install", workspace + "/jpm", "--offline"])
 jpm = prefix + "/bin/jpm"
-// Compile against the libraries installed beside the tools. The bridge uses
-// both a byte parameter and a record result, including a widened byte field.
+// Check the installed compiler, standard libraries and native bridge together.
 write_text(work + "/sample.jhp", `import std.arena
+import "@std/script/ffi.jhp" { CString, Argv }
+import std.bytes { equal }
 pub struct Sample { code: u8, count: i64 }
+pub fn contains_name(name: CString, args: Argv) -> bool {
+    return args.len == 1 && args.data[1] == null && equal(name.data, args.data[0])
+}
 pub fn sample(code: u8) -> Sample {
     let a = arena.arena()
     let value = arena.alloc_one(Sample, a)
@@ -44,11 +48,17 @@ pub fn sample(code: u8) -> Sample {
     result
 }
 `)
-write_text(work + "/check.jhps", `import "sample.jhp" { sample }
-import "@std/testing.jhps" { run_checked }
+write_text(work + "/check.jhps", `import "sample.jhp" { sample, contains_name }
+import "@std/testing.jhps" { run_checked, with_cleanup }
 let name, value = "code=255".split_once("=")
 let result = sample(int(value))
 assert(result[name] == 255 && result.count == 255)
+assert(contains_name("한 글", ["한 글"]))
+let events = []
+let problem = try {
+    with_cleanup(fn(defer) { defer(push, events, "released"); throw "original" })
+} catch e { e }
+assert(problem.message == "original" && events == ["released"])
 run_checked(["jihoop", "--version"])
 println("bridge ok")
 `)
