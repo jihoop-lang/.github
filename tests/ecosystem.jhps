@@ -1,6 +1,7 @@
 // Test the tools users actually install, with no writes to their jpm prefix.
 import "@std/testing.jhps" { run_checked }
 import "@std/path.jhps" as path
+import "targets.jhps" { verify_apps }
 let workspace = path.absolute("..")
 let work = args[0]
 let prefix = work + "/prefix"
@@ -96,3 +97,4 @@ checked(["jsh", "-c", "folio init manual"])
 checked(["jsh", "-c", "folio build"], work + "/manual")
 assert(is_file(work + "/manual/dist/search.json"))
 println("Local jpm installs, jsh plans, Script pipelines and Folio manual passed")
+if "--cross" in args[1:] { verify_apps(workspace, work, vars) }

@@ -25,4 +25,4 @@ case ${1:-test} in
 esac
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-"${JIHOOP_SCRIPT:-jihoop-script}" tests/ecosystem.jhps "$work"
+"${JIHOOP_SCRIPT:-jihoop-script}" tests/ecosystem.jhps "$work" "$@"

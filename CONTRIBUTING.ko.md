@@ -25,7 +25,9 @@ Script의 네이티브 연동, 올바른 증명과 잘못된 증명의 구분, j
 Folio 설명서 빌드를 확인합니다.
 
 `./.github/dev verify`는 준비부터 네이티브 테스트와 설치 검증까지 실행합니다.
-Node와 QEMU로 다른 타깃도 확인하려면 `--cross`를 추가하세요. 사이트 빌드,
+Node와 QEMU로 다른 타깃도 확인하려면 `--cross`를 추가하세요. 이때 다른 Linux
+아키텍처에서 jpm, jsh, Folio, tui도 실행합니다. 에뮬레이터가 `PATH`에 없으면
+`QEMU_AARCH64` 또는 `QEMU_X86_64`에 경로를 지정하세요. 사이트 빌드,
 다운로드, 설치 프로그램과 브라우저 예제는 `--sites`로 확인합니다.
 사이트에 예전 Jihoop 릴리스가 필요한 예제가 있으므로 전체 Git 이력을
 받아 두세요. libmath 테스트에는 Python 3이 필요합니다. libmath와 프로젝트
