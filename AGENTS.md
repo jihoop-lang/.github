@@ -1,40 +1,68 @@
-# Jihoop 프로젝트에서 작업할 때
+# Working across the Jihoop Project
 
-이 작업 공간은 서로 독립적인 Git 저장소를 나란히 둔다. 변경할 저장소의
-README와 작업 상태를 확인하고 사용자가 작업 중인 파일을 보존한다.
+This workspace contains independent Git repositories. Read the README and
+local instructions in each repository you touch. Check its Git status and
+preserve the user's work. Write `AGENTS.md` files in English. For a new
+project, point its local guide to `../.github/AGENTS.md` and describe its
+own design decisions and test commands.
 
-## 우회 코드를 발견하면
+## Improve the tools you use
 
-1. 불편을 일으키는 가장 작은 예제와 기대 동작을 먼저 적는다. 옆 저장소와
-   컴파일러 자체에서 같은 일을 처리하는 코드, 이미 쓸 수 있는 공개 API와
-   잠금 파일의 버전을 확인한다. 코드 길이만으로 품질을 판단하지 않는다.
-2. 새 구문이나 타입 규칙이 필요한 경우 `jihoop/compiler` 또는
-   `jihoop-script/compiler`에서 원인을 찾는다. 여러 곳에서 쓰는 자료구조,
-   문자열, 파일 처리, 테스트 도구는 각 언어의 `lib/std`를 살펴본다.
-   OS별 ABI는 `jihoop/lib/libjihoop`, 터미널 공통 동작은 `tui`,
-   의존성 해석은 `jihoop/compiler/pkg`가 담당한다. 제품 정책은 앱에 둔다.
-3. 같은 작업을 위해 인자를 문자열로 다시 만들거나, 타입을 정수에 억지로
-   담거나, 여러 앱에 같은 보조 함수를 복사해야 한다면 공통 원인을 고친다.
-   변경 범위 안에서 실제 호출부까지 옮기고 사라진 우회 코드와 중복 테스트를
-   정리한다. 한 앱에만 필요한 동작을 무리하게 공용 API로 승격하지 않는다.
-4. 정상 입력과 경계값, 실패할 입력을 함께 검사한다. 언어 규칙은 기존에
-   거부하던 잘못된 코드가 계속 거부되는지도 확인한다. 문서와 예제는
-   한국어와 영어에 함께 반영한다.
-5. 이번 작업의 범위를 넘어서는 문제가 남으면 최종 보고에 파일 경로,
-   재현 방법, 사용자에게 미치는 영향과 권장 수정 위치를 적는다.
-   근거가 없는 기능 제안이나 형식적인 할 일 목록을 만들지 않는다.
+Every project can improve its dependencies. Apply this principle to any
+library, framework, tool or language, including ones added in the future.
+One real application can reveal a shared bug or a missing capability.
+Look for these opportunities even when the request only mentions the app.
 
-## 검증하기
+1. While building a feature, notice where you copy helpers, depend on private
+   details, pack typed values into integers or reconstruct arguments as text.
+   Reduce the problem to a small example and state the expected behavior.
+   Judge the cost by its effect on correctness and maintenance. Line count
+   alone is a poor guide.
+2. Check the public API, the revision the caller actually uses and how other
+   callers solve the same problem. Follow the problem through dependencies
+   until you find the component responsible for the behavior.
+3. Use an existing API when it fits. If it was hard to discover, improve its
+   documentation or examples. When a shared fix is in scope, correct the bug
+   or add the smallest useful capability in the component that owns it. Use
+   the improvement in the original caller. Keep product decisions in the app.
+   Avoid adding public APIs for hypothetical needs.
+4. Test the behavior in the owning component and the original user workflow.
+   Cover boundary and failure cases, check affected consumers and remove
+   obsolete workarounds. Update user-facing docs and examples in English and
+   Korean when behavior changes.
+5. Before finishing, review any remaining workarounds. If an upstream fix
+   is outside the task or the source is unavailable, report the reproducer,
+   impact, relevant paths and a concrete proposed fix. Keep any necessary
+   workaround small and explain when it can go.
 
-- 루트에서 `./.github/dev prepare`로 로컬 도구를 빌드한다. 수정한 저장소에서
-  `./dev test`를 돌리고 실제 소비자와 `./.github/dev test`를 확인한다.
-- 의존성으로 쓰는 저장소의 변경은 로컬 커밋을 만든 뒤 소비자 프로젝트에서
-  `jihoop update 이름 --local 저장소경로`로 연결할 수 있다. 기존 잠금 항목을
-  준비할 때는 `jihoop fetch --local 이름 저장소경로`를 쓴다.
-  빌드 도구에서 의존성의 경로가 필요하면 `jihoop path 이름`을 사용한다.
-  `.jihoop/deps`는 가져온 커밋의 캐시이므로 수정할 소스는 원본에서 찾는다.
-- Jihoop은 Script 설치 없이 시드에서 빌드할 수 있어야 한다. 컴파일러를
-  바꾸면 `./jihoop/dev bootstrap`의 두 단계가 일치하는지 확인한다.
-  Script는 직접 실행과 독립 실행 파일, 네이티브 연동을 함께 검사한다.
-- 전체 검증은 `./.github/dev verify --cross --sites`로 실행할 수 있다.
-  필요한 도구와 선택 검사는 `CONTRIBUTING.ko.md`에 설명되어 있다.
+## Examples of where to make a change
+
+- If Backspace in jpm splits a visible character, check `tui/src/unicode.jhp`.
+  Test the character boundary in tui and replay the edit in jpm's search box.
+  Package filtering and install decisions belong in jpm.
+- If a future GUI app must implement Tab navigation in every dialog, check
+  whether the framework can handle focus traversal. Add that capability
+  there if missing. The app chooses the controls and their order.
+- A manual that needs to repair generated links may expose a Folio bug.
+  A repeated proof workaround may point to a missing lemma in libmath.
+- For language semantics, check `jihoop/compiler` or `jihoop-script/compiler`.
+  Check each language's `lib/std` for shared operations, `jihoop/lib/libjihoop`
+  for OS interfaces and `jihoop/compiler/pkg` for dependency resolution.
+
+## Verify changes across repositories
+
+- Run `./.github/dev prepare` at the workspace root to build local tools.
+  Run the affected repositories' tests, usually `./dev test`, and exercise the
+  consumer. Use `./.github/dev test` to check the installed tools together.
+- Edit the source repository. Treat `.jihoop/deps` as a cache. From the
+  consumer's manifest directory, `jihoop path NAME` shows the resolved path
+  and `jihoop fetch --local NAME DIR` fetches a locked commit. To test a new
+  local commit selected by the manifest, use `jihoop update NAME --local DIR`.
+  Check that the consumer uses the intended revision.
+- Jihoop must bootstrap from the seed without Script. For compiler changes,
+  run `./jihoop/dev bootstrap` and compare stages 2 and 3. For typing changes,
+  test accepted and rejected programs. For Script, check direct execution,
+  standalone builds and the native bridge.
+- Run `./.github/dev verify --cross --sites` for full verification. From the
+  workspace root, see `.github/CONTRIBUTING.md` for prerequisites and optional
+  checks.

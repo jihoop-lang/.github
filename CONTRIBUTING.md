@@ -34,20 +34,42 @@ The site checks use the older Jihoop release pinned by the manual, so
 keep the full Git history. The libmath suites use Python 3. The optional
 libmath and project website checks run when those repositories are present.
 
-## Improving the languages from a real example
+## Improving dependencies through real use
 
-Start with the smallest working or failing user program. Look for the same
-workaround in the compiler, Script and another consumer. Put reusable
-operations in the appropriate standard library and keep application policy in
-the application. Change language rules when a library cannot express the
-intended semantics cleanly. Test the positive and negative cases, migrate
-the caller and remove its superseded code. Explain any remaining constraint
-with a reproducible example and its source location.
+An application can reveal a problem in any library, framework, tool or
+language it uses. A single reproducible case is enough to investigate.
+Check the public API and the version in use. If the API already solves the
+problem, use it and improve the example that would have helped you find it.
 
-For a committed local change to Jihoop, use the existing selector in the
-consumer's manifest. The following commands assume the change is on the
-declared branch. Local fetches only read commits. They preserve the public
-URL and do not consult the remote.
+For example, if Backspace in jpm breaks a character into pieces, test the
+character boundary in tui. Fix the shared editing primitive there and check
+the search field in jpm. Keep package filtering in jpm. Apply the same
+reasoning to future projects. A GUI app that implements Tab navigation
+in every dialog could contribute focus traversal to its framework. A manual
+that repairs generated links could reveal a bug in Folio.
+
+Follow the problem through the dependency chain. Change language rules when
+a library cannot express the intended semantics cleanly. Test normal and
+failing cases, migrate the caller and remove its workaround. For any remaining
+constraint, give a minimal example, its impact and where to fix it.
+
+### Trying a local dependency change
+
+Use the selector in the consumer's manifest. The following examples assume
+the changes are committed on the declared branch. Local fetches preserve
+the public URL and do not consult the remote.
+
+For a tui change used by the jpm browser, run these commands from the
+workspace root after `prepare`.
+
+```sh
+export JIHOOP="$PWD/jihoop/out/jihoop"
+./tui/dev test
+(cd jpm && "$JIHOOP" update tui --local ../tui)
+./jpm/dev test
+```
+
+For a Jihoop change used by both Script and jpm, update those two consumers.
 
 ```sh
 export JIHOOP="$PWD/jihoop/out/jihoop"
