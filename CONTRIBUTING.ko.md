@@ -66,6 +66,17 @@ group greeting "명령줄 인사" {
 
 ## 검증 범위
 
+평소에는 변경한 동작과 그 영향을 받는 사용처만 검사하세요. 예를 들어
+`jbuild test jihoop:programs/hello` 또는 `jbuild test libmath:programs/winding`을
+실행합니다. 각 저장소의 기본 테스트는 main 푸시와 풀 리퀘스트에서 GitHub
+Actions가 실행합니다. 작업 공간 저장소는 설치를 검사합니다. 푸시한 뒤에는
+결과를 기다리지 않고 다음 작업을 진행해도 됩니다.
+
+Jihoop 릴리스 커밋을 준비한 뒤 해당 버전 태그를 푸시하면
+[릴리스 CI](https://github.com/jihoop-lang/jihoop/blob/main/.github/workflows/release.yml)가
+컴파일러를 검사하고 시드를 재현한 뒤 검증한 파일을 공개합니다.
+아래 명령은 직접 문제를 조사할 때 사용할 수 있습니다.
+
 `jbuild test`는 설치 검사를 포함한 모든 기본 묶음을 실행합니다. 전체 이력이 있는 Git
 저장소와 가상 터미널, curl, Node.js, 기본 Linux 도구가 필요합니다. 일부 검사는
 로컬 소켓을 엽니다. gui, libmath와 프로젝트 홈페이지는 저장소가 있을 때 목록에 들어갑니다.
@@ -120,9 +131,9 @@ jpm의 패키지 탐색 화면에서 쓰는 tui 기능을 바꿨다면 `jbuild b
 
 ```sh
 export JIHOOP="$PWD/jihoop/out/jihoop"
-jbuild -C tui test
+jbuild -C tui test unit/unicode
 (cd jpm && "$JIHOOP" update tui --local ../tui)
-jbuild -C jpm test
+jbuild -C jpm test terminal
 ```
 
 Script와 jpm이 모두 쓰는 Jihoop 기능을 변경했다면 두 곳을 함께 갱신합니다.
@@ -131,7 +142,7 @@ Script와 jpm이 모두 쓰는 Jihoop 기능을 변경했다면 두 곳을 함�
 export JIHOOP="$PWD/jihoop/out/jihoop"
 (cd jihoop-script/compiler && "$JIHOOP" update jihoop --local ../../jihoop)
 (cd jpm && "$JIHOOP" update jihoop --local ../jihoop)
-jbuild test
+jbuild test jihoop-script:language/argv jpm:cli
 ```
 
 기존 잠금 파일을 재현할 때는 `fetch --local 이름 경로`를 씁니다. 빌드 스크립트에서
@@ -150,5 +161,5 @@ jbuild test
 - 명령을 배포할 때는 [jpm 목록](https://github.com/jihoop-lang/jpm/blob/main/registry.jpm)에 영어와 한국어 설명을 함께 등록합니다.
 - 설명서는 Folio로 만들고 `folio serve DIR`로 결과를 확인합니다. 두 언어의 예제와 탐색 경로를 함께 검사합니다.
 
-변경을 제안하기 전에 해당 저장소의 테스트를 실행하세요. 테스트를 이식할 때는
+변경을 제안하기 전에 관련 테스트를 실행하세요. 테스트를 이식할 때는
 성공 결과와 실패 조건을 모두 비교하고 검사에 필요한 외부 도구를 기록하세요.

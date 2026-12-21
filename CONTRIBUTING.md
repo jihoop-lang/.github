@@ -68,6 +68,17 @@ native checks, Script blocks and shared setup.
 
 ## Verification
 
+For everyday work, run the cases that exercise the change and any affected
+consumer. For example, use `jbuild test jihoop:programs/hello` or
+`jbuild test libmath:programs/winding`. Main branch pushes and pull requests
+run each repository’s regular tests on GitHub Actions. The workspace
+repository checks installation. You can continue working after a push.
+
+For a Jihoop release, push the matching version tag after preparing the
+release commit. [Release CI](https://github.com/jihoop-lang/jihoop/blob/main/.github/workflows/release.yml)
+checks the compiler, reproduces the seeds and publishes the verified
+downloads. The commands below are available for manual investigation.
+
 `jbuild test` runs the regular groups, including installation checks.
 Use Git with full history, a working PTY, curl, Node.js and the usual
 Linux utilities. Some checks open local sockets. The gui, libmath and
@@ -123,9 +134,9 @@ workspace root after `jbuild build`.
 
 ```sh
 export JIHOOP="$PWD/jihoop/out/jihoop"
-jbuild -C tui test
+jbuild -C tui test unit/unicode
 (cd jpm && "$JIHOOP" update tui --local ../tui)
-jbuild -C jpm test
+jbuild -C jpm test terminal
 ```
 
 For a Jihoop change used by both Script and jpm, update those two consumers.
@@ -134,7 +145,7 @@ For a Jihoop change used by both Script and jpm, update those two consumers.
 export JIHOOP="$PWD/jihoop/out/jihoop"
 (cd jihoop-script/compiler && "$JIHOOP" update jihoop --local ../../jihoop)
 (cd jpm && "$JIHOOP" update jihoop --local ../jihoop)
-jbuild test
+jbuild test jihoop-script:language/argv jpm:cli
 ```
 
 Use `fetch --local NAME DIR` to reproduce an existing lock. Use `jihoop path NAME`
@@ -157,6 +168,6 @@ make the referenced commit available in its source repository.
 - Write manuals with Folio. Preview generated files with `folio serve DIR`.
   Check translated examples and navigation together.
 
-Run the affected repository's tests before proposing a change. When porting
+Run the relevant cases before proposing a change. When porting
 a test, compare the old and new failure cases as well as successful output.
 Document any external tools needed to reproduce the checks.
