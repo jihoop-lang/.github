@@ -53,7 +53,9 @@ export JIHOOP="$PWD/jihoop/out/jihoop"
 ./.github/dev verify
 ```
 
-기존 잠금 파일을 재현할 때는 `fetch --local 이름 경로`를 씁니다. `update`는
+기존 잠금 파일을 재현할 때는 `fetch --local 이름 경로`를 씁니다. 빌드 스크립트에서
+직접 의존성 경로를 찾으려면 `jihoop path 이름`을 호출하세요. 오프라인으로
+조회하며 잠금 파일을 변경하지 않습니다. `update`는
 이번 변경에 필요한 항목에만 사용하세요. 잠금 파일이나 CI에서 참조할 커밋을
 원본 저장소에 먼저 올려야 다른 사람도 같은 상태로 빌드할 수 있습니다.
 

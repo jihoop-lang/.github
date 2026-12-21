@@ -56,7 +56,9 @@ export JIHOOP="$PWD/jihoop/out/jihoop"
 ./.github/dev verify
 ```
 
-Use `fetch --local NAME DIR` to reproduce an existing lock. Use `update` only
+Use `fetch --local NAME DIR` to reproduce an existing lock. Use `jihoop path NAME`
+to locate a direct dependency from a build script. This query works offline
+and leaves the lock unchanged. Use `update` only
 for the pins affected by the change. Before sharing a new lock or CI ref,
 make the referenced commit available in its source repository.
 

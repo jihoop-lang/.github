@@ -32,6 +32,8 @@ pub fn verify_apps(root, work, settings) {
     let client = dir + "/client"
     app("jpm", ["deps", "add", "bits", "path", "../한 글 support"], client)
     assert(app("jpm", ["deps", "list"], client) == "bits\t../한 글 support\n")
+    let source = run_at([vars.JIHOOP, "path", "bits"], client)
+    assert(source == dir + "/한 글 support\n" && app("jpm", ["deps", "path", "bits"], client) == source)
     run_at([vars.JIHOOP, "check", "--offline"], client)
     app("jpm", ["deps", "remove", "bits"], client)
     assert(app("jpm", ["deps", "list"], client) == "")
