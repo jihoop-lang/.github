@@ -1,0 +1,76 @@
+// Run from .github/dev after bootstrapping the sibling Jihoop and Script tools.
+import "@std/argparse.jhps" as cli
+import "@std/path.jhps" as path
+import "@std/testing.jhps" { run_checked }
+let opts = cli.parse_args([
+    cli.positional("mode", choices=["prepare", "verify"]),
+    cli.flag("cross", help="Also check AArch64, x86-64 and WASI"),
+    cli.flag("sites", help="Also build and test manuals, downloads and playgrounds"),
+], prog="./.github/dev")
+let root = path.absolute("..")
+let compiler = env("JIHOOP")
+let script = env("JIHOOP_SCRIPT")
+let math = is_dir(root + "/libmath")
+fn check(dir, ...argv) {
+    println("{dir}  {join(argv, ' ')}")
+    let result = run_checked(argv, {"cwd": root + "/" + dir})
+    if result.stdout != "" { print(result.stdout) }
+}
+
+// These names belong to the individual manifests. Let the resolver check
+// the pinned commit in each sibling and handle cache publication itself.
+fn prepare(dir, ...names) {
+    var argv = [compiler, "fetch"]
+    for name in names {
+        let repo = if name == "release" { "jihoop" } else { name }
+        argv += ["--local", name, root + "/" + repo]
+    }
+    check(dir, ...argv)
+}
+prepare("jihoop/tests/harness", "tui")
+prepare("jsh/tests", "tui")
+prepare("jpm", "jihoop", "tui")
+prepare("jihoop/site/builder", "folio")
+prepare("jihoop-script/site/builder", "folio")
+if math { prepare("libmath/site/builder", "jihoop", "folio") }
+let apps = ["jpm", "jsh", "folio"]
+if opts.mode == "prepare" {
+    for repo in apps { check(repo, "./dev") }
+    println("Local compilers and applications are ready")
+    exit(0)
+}
+
+check("jihoop", "./dev", "bootstrap")
+for repo in ["jihoop", "jihoop-script", "tui"] + apps {
+    check(repo, "./dev", "test")
+}
+if math {
+    check("libmath", "./dev", "test")
+    check("libmath", "./dev", "test", "--script")
+}
+if opts.cross {
+    for repo in ["jihoop", "jihoop-script"] { check(repo, "./dev", "test", "--cross") }
+    if math { check("libmath", "./dev", "test", "--cross") }
+}
+if opts.sites {
+    prepare("jihoop/site/projects/release", "release")
+    for repo in ["jihoop", "jihoop-script"] {
+        check(repo, "./site/build")
+        check(repo, script, "site/builder/test.jhps")
+        check(repo, "./tests/install")
+        check(repo, "node", "tests/playground.mjs")
+    }
+    check("jpm", "./site/build")
+    check("jpm", "./tests/site")
+    check("jsh", "./dev", "site")
+    check("jsh", "./tests/site")
+    if math {
+        check("libmath", "./site/build")
+        check("libmath", "python3", "-B", "tests/site.py")
+        check("libmath", "node", "tests/playground.mjs")
+    }
+    if is_dir(root + "/jihoop-lang.github.io") {
+        check("jihoop-lang.github.io", "./build")
+        check("jihoop-lang.github.io", script, "tests/site.jhps")
+    }
+}
