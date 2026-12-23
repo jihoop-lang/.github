@@ -9,6 +9,7 @@ member folio "../folio"
 member jway "../jway" optional
 member gui "../gui" optional
 member jterm "../jterm" optional
+member jem "../jem" optional
 member libmath "../libmath" optional
 member website "../jihoop-lang.github.io" optional
 
@@ -42,6 +43,10 @@ build {
     exec "sh" "-ec" `if test -d jterm && test -d gui; then
         cd jterm
         jihoop fetch --local gui ../gui --local tui ../tui
+    fi`
+    exec "sh" "-ec" `if test -d jem && test -d gui && test -d tui && test -d jterm; then
+        cd jem
+        jihoop fetch --local gui ../gui --local tui ../tui --local jterm ../jterm
     fi`
     exec "sh" "-ec" `if test -d libmath; then
         cd libmath/site/builder
