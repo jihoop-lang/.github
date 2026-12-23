@@ -135,11 +135,11 @@ The site checks use the historical release pinned by the manual.
 
 `--all` includes **every** optional group. Run `jbuild test --groups` to
 see the requirements. For a complete workspace these include Agda, C and
-Vulkan headers, a Vulkan driver, SPIRV-Tools and live Wayland and X11
-displays. Some jterm interaction cases use Bash, Vim or tmux. X11-specific
-tests run Xwayland on jway. Desktop input tests use private D-Bus sessions,
-Fcitx 5 or IBus with its client library and Hangul engine. The optional
-KWin cases use a virtual output, Qt 6 qdbus, Spectacle and ImageMagick.
+Vulkan headers, a Vulkan driver, SPIRV-Tools and a live Wayland display.
+Some jterm interaction cases use Bash, Vim or tmux. The optional KWin
+cases use a virtual Wayland output, a private D-Bus session and Qt 6 qdbus.
+Input tests require Fcitx 5 or the IBus Wayland panel with the matching
+Hangul engine. Window checks use Spectacle and ImageMagick.
 DMA-BUF import checks use EGL and GLES 2 on a hardware GPU.
 For `:browser`, put `playwright-core`
 and `axe-core` on `NODE_PATH` and set `CHROME` to Chromium. The local Folio

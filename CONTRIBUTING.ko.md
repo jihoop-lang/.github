@@ -132,11 +132,11 @@ jbuild test --all
 
 `--all`은 **모든 선택 검사**를 포함합니다. `jbuild test --groups`로 각 묶음의
 요구 사항을 확인하세요. 전체 작업 공간에서는 Agda, C 컴파일러와 Vulkan 헤더,
-Vulkan 드라이버, SPIRV-Tools, 실제 Wayland와 X11 디스플레이도 사용합니다.
-jterm의 일부 상호작용 검사는 Bash, Vim 또는 tmux를 씁니다. X11 전용 검사는
-jway에 Xwayland를 띄웁니다. 입력기 검사는 별도의 D-Bus 세션에서 Fcitx 5
-또는 IBus와 해당 클라이언트 라이브러리, 한글 엔진을 사용합니다. 선택 항목인
-KWin 검사는 가상 화면과 Qt 6 qdbus, Spectacle, ImageMagick을 씁니다.
+Vulkan 드라이버, SPIRV-Tools, 실제 Wayland 디스플레이도 사용합니다.
+jterm의 일부 상호작용 검사는 Bash, Vim 또는 tmux를 씁니다. 선택 항목인
+KWin 검사는 가상 Wayland 화면과 별도의 D-Bus 세션, Qt 6 qdbus를 씁니다.
+입력기 검사에는 Fcitx 5 또는 IBus Wayland 패널과 해당 한글 엔진이 필요합니다.
+창 검사에는 Spectacle과 ImageMagick을 씁니다.
 DMA-BUF 가져오기 검사는 하드웨어 GPU에서 EGL과 GLES 2를 씁니다.
 `:browser`는 `NODE_PATH`에서 `playwright-core`와
 `axe-core`를 찾고 `CHROME`으로 지정한 Chromium을 사용합니다. 로컬 Folio가
