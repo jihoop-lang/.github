@@ -100,7 +100,9 @@ The site checks use the historical release pinned by the manual.
 `--all` includes **every** optional group. Run `jbuild test --groups` to
 see the requirements. For a complete workspace these include Agda, C and
 Vulkan headers, a Vulkan driver, SPIRV-Tools, Wayland and X11 displays,
-Xvfb, xdotool, xwd and ImageMagick. For `:browser`, put `playwright-core`
+Xvfb, xdotool, xwd and ImageMagick.
+The gui DMA-BUF import check uses EGL and GLES 2 on a hardware GPU.
+For `:browser`, put `playwright-core`
 and `axe-core` on `NODE_PATH` and set `CHROME` to Chromium. The local Folio
 binary starts a loopback preview for each browser check.
 

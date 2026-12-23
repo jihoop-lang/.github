@@ -97,7 +97,9 @@ jbuild test --all
 `--all`은 **모든 선택 검사**를 포함합니다. `jbuild test --groups`로 각 묶음의
 요구 사항을 확인하세요. 전체 작업 공간에서는 Agda, C 컴파일러와 Vulkan 헤더,
 Vulkan 드라이버, SPIRV-Tools, Wayland와 X11 디스플레이, Xvfb, xdotool, xwd,
-ImageMagick도 사용합니다. `:browser`는 `NODE_PATH`에서 `playwright-core`와
+ImageMagick도 사용합니다. gui의 DMA-BUF 가져오기
+검사는 하드웨어 GPU에서 EGL과 GLES 2를 씁니다.
+`:browser`는 `NODE_PATH`에서 `playwright-core`와
 `axe-core`를 찾고 `CHROME`으로 지정한 Chromium을 사용합니다. 로컬 Folio가
 브라우저 검사마다 임시 서버를 엽니다.
 
