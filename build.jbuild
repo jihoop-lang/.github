@@ -6,6 +6,7 @@ member tui "../tui"
 member jpm "../jpm"
 member jsh "../jsh"
 member folio "../folio"
+member jway "../jway" optional
 member gui "../gui" optional
 member jterm "../jterm" optional
 member libmath "../libmath" optional

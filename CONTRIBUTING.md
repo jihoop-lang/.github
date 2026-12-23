@@ -81,11 +81,24 @@ downloads. The commands below are available for manual investigation.
 
 `jbuild test` runs the regular groups, including installation checks.
 Use Git with full history, a working PTY, curl, Node.js and the usual
-Linux utilities. Some checks open local sockets. The gui, jterm, libmath
+Linux utilities. Some checks open local sockets. The jway, gui, jterm, libmath
 and homepage suites join the catalog when their checkouts are present.
 With [jterm](https://github.com/jihoop-lang/jterm) beside gui and tui,
 run `jbuild -C jterm build` to build the terminal and `jbuild test jterm:grid/reflow`
 to check line wrapping on resize. Keyboard input uses libxkbcommon.
+
+For private display tests, place the jway checkout beside gui and jterm.
+Use the workspace Jihoop and Jihoop Script builds. jway is a small Linux
+Wayland server and includes a headless compositor. Its default build only
+uses Jihoop. The GUI and terminal cases build the server on demand, create
+a private socket and send input through an inherited control channel.
+The applications still use Vulkan. Run these examples without a desktop.
+
+```sh
+jbuild -C jway build
+jbuild test jway:protocol/pixels jway:control/stream
+jbuild test gui:headless/shm jterm:headless/mouse jterm:wayland/composition
+```
 
 ```sh
 jbuild test jihoop:bootstrap libmath:script
@@ -102,13 +115,12 @@ The site checks use the historical release pinned by the manual.
 
 `--all` includes **every** optional group. Run `jbuild test --groups` to
 see the requirements. For a complete workspace these include Agda, C and
-Vulkan headers, a Vulkan driver, SPIRV-Tools, Wayland and X11 displays,
-Xvfb, xdotool, xwd and ImageMagick. The optional jterm interaction tests
-also use xvfb-run, xauth, Python with Tk, pgrep, Vim, tmux, Weston and
-wl-clipboard. The desktop input checks need private D-Bus sessions,
-Fcitx 5 or IBus with its client library and Hangul engine. The Wayland
-cases also cover virtual KWin, wayland-info, Qt 6 qdbus and Spectacle.
-The gui DMA-BUF import check uses EGL and GLES 2 on a hardware GPU.
+Vulkan headers, a Vulkan driver, SPIRV-Tools and live Wayland and X11
+displays. Some jterm interaction cases use Bash, Vim or tmux. X11-specific
+tests run Xwayland on jway. Desktop input tests use private D-Bus sessions,
+Fcitx 5 or IBus with its client library and Hangul engine. The optional
+KWin cases use a virtual output, Qt 6 qdbus, Spectacle and ImageMagick.
+DMA-BUF import checks use EGL and GLES 2 on a hardware GPU.
 For `:browser`, put `playwright-core`
 and `axe-core` on `NODE_PATH` and set `CHROME` to Chromium. The local Folio
 binary starts a loopback preview for each browser check.

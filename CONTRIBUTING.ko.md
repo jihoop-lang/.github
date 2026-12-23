@@ -79,10 +79,23 @@ Jihoop 릴리스 커밋을 준비한 뒤 해당 버전 태그를 푸시하면
 
 `jbuild test`는 설치 검사를 포함한 모든 기본 묶음을 실행합니다. 전체 이력이 있는 Git
 저장소와 가상 터미널, curl, Node.js, 기본 Linux 도구가 필요합니다. 일부 검사는
-로컬 소켓을 엽니다. gui, jterm, libmath와 프로젝트 홈페이지는 저장소가 있을 때 목록에 들어갑니다.
+로컬 소켓을 엽니다. jway, gui, jterm, libmath와 프로젝트 홈페이지는 저장소가 있을 때 목록에 들어갑니다.
 gui와 tui 옆에 [jterm](https://github.com/jihoop-lang/jterm)을 두고
 `jbuild -C jterm build`로 터미널을 빌드합니다. `jbuild test jterm:grid/reflow`로
 창 크기가 바뀔 때 줄이 제대로 재배치되는지 검사합니다. 키보드 입력에는 libxkbcommon을 씁니다.
+
+전용 화면에서 검사하려면 gui와 jterm 옆에 jway 저장소를 두고 작업 공간에서
+빌드한 Jihoop과 Jihoop Script를 쓰세요. jway는 헤드리스 컴포지터를 포함하는
+작은 Linux Wayland 서버입니다. 기본 빌드에는 Jihoop만 필요합니다.
+GUI와 터미널 검사는 필요할 때 서버를 빌드한 뒤 전용 소켓을 열고 상속한
+제어 채널로만 입력을 보냅니다. 앱은 Vulkan으로 그립니다. 다음 명령은
+데스크톱 없이 실행할 수 있습니다.
+
+```sh
+jbuild -C jway build
+jbuild test jway:protocol/pixels jway:control/stream
+jbuild test gui:headless/shm jterm:headless/mouse jterm:wayland/composition
+```
 
 ```sh
 jbuild test jihoop:bootstrap libmath:script
@@ -99,13 +112,12 @@ jbuild test --all
 
 `--all`은 **모든 선택 검사**를 포함합니다. `jbuild test --groups`로 각 묶음의
 요구 사항을 확인하세요. 전체 작업 공간에서는 Agda, C 컴파일러와 Vulkan 헤더,
-Vulkan 드라이버, SPIRV-Tools, Wayland와 X11 디스플레이, Xvfb, xdotool, xwd,
-ImageMagick도 사용합니다. jterm의 선택 입력 검사에는 xvfb-run, xauth, Tk를
-지원하는 Python, pgrep, Vim, tmux, Weston, wl-clipboard도 필요합니다.
-입력기 검사는 별도의 D-Bus 세션에서 Fcitx 5 또는 IBus와 해당 클라이언트
-라이브러리, 한글 엔진을 사용합니다. Wayland 검사에는 가상 KWin 화면,
-wayland-info, Qt 6 qdbus, Spectacle도 씁니다. gui의 DMA-BUF 가져오기
-검사는 하드웨어 GPU에서 EGL과 GLES 2를 씁니다.
+Vulkan 드라이버, SPIRV-Tools, 실제 Wayland와 X11 디스플레이도 사용합니다.
+jterm의 일부 상호작용 검사는 Bash, Vim 또는 tmux를 씁니다. X11 전용 검사는
+jway에 Xwayland를 띄웁니다. 입력기 검사는 별도의 D-Bus 세션에서 Fcitx 5
+또는 IBus와 해당 클라이언트 라이브러리, 한글 엔진을 사용합니다. 선택 항목인
+KWin 검사는 가상 화면과 Qt 6 qdbus, Spectacle, ImageMagick을 씁니다.
+DMA-BUF 가져오기 검사는 하드웨어 GPU에서 EGL과 GLES 2를 씁니다.
 `:browser`는 `NODE_PATH`에서 `playwright-core`와
 `axe-core`를 찾고 `CHROME`으로 지정한 Chromium을 사용합니다. 로컬 Folio가
 브라우저 검사마다 임시 서버를 엽니다.
