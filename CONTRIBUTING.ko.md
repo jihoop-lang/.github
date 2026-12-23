@@ -64,6 +64,21 @@ group greeting "명령줄 인사" {
 표 형식, 네이티브 검사, Script 블록과 공통 준비 과정은
 [jbuild 안내서](https://github.com/jihoop-lang/jbuild/blob/main/README.ko.md)를 참고하세요.
 
+## 개발, 설치와 릴리스
+
+개발할 때는 `jbuild build`나 `jbuild run`을 사용합니다. 프로그램 매니페스트에는
+실행에 필요한 의존성을 두고 테스트 도구는 `testing/jihoop.jihoop` 같은 별도
+매니페스트에 둡니다. 설치할 데이터 파일은 `release.jbuild`에 선언합니다.
+예를 들어 jterm은 `tree "@gui/assets" "assets"`로 고정된 gui 커밋의 글꼴을 포함합니다.
+
+`jpm install 이름`은 선택한 커밋과 CPU에 맞는 GitHub 릴리스를 찾습니다.
+해당 빌드가 없으면 jpm이 `jbuild stage`를 호출해 현재 컴퓨터용 설치 파일을
+만듭니다. 한 가지 방식만 쓰려면 `--binary` 또는 `--source`를 지정하세요.
+패키지 버전과 일치하는 태그를 푸시했을 때만 GitHub Actions에서
+`jbuild release`를 실행해 Linux 패키지 두 개를 게시합니다.
+릴리스 작업은 개발용 계획과 테스트 도구를 건너뜁니다.
+[jbuild 액션](https://github.com/jihoop-lang/jbuild/blob/main/action.yml)을 참고하세요.
+
 ## 검증 범위
 
 평소에는 변경한 동작과 그 영향을 받는 사용처만 검사하세요. 예를 들어
@@ -84,7 +99,8 @@ Jihoop 릴리스 커밋을 준비한 뒤 해당 버전 태그를 푸시하면
 `jbuild test jterm:grid/reflow`로 줄 재배치를 검사합니다. 단독 빌드는 잠금 파일에
 고정된 gui와 tui 커밋을 받습니다. 작업 공간 빌드는 두 저장소의 로컬 Git 이력을
 사용할 수 있습니다. 세 저장소가 모두 있으면 `jbuild -C jpm test workspace/jterm`으로
-배포용 컴파일러가 새로 받은 jterm 소스를 빌드하고 설치하는지 확인하세요.
+설치한 글꼴과 jway 없는 오프라인 재빌드를 확인하세요. jpm Pages 워크플로에서는
+설치기 전용 도구로도 같은 과정을 확인합니다.
 키보드 입력에는 libxkbcommon을 씁니다.
 
 전용 화면에서 검사하려면 gui와 jterm 옆에 [jway](https://github.com/jihoop-lang/jway)

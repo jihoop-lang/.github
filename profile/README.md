@@ -12,8 +12,8 @@ Our native compiler runs on Linux x86-64 and AArch64 and also targets WebAssembl
 | Build a native executable or check a proof | [jihoop](https://github.com/jihoop-lang/jihoop) |
 | Automate a task or process data | [Jihoop Script](https://github.com/jihoop-lang/jihoop-script) |
 | Explore machine-checked mathematics | [libmath](https://github.com/jihoop-lang/libmath) |
-| Install tools from source | [jpm](https://github.com/jihoop-lang/jpm) |
-| Build, run and inspect a project's tests | [jbuild](https://github.com/jihoop-lang/jbuild) |
+| Install tools from GitHub releases or source | [jpm](https://github.com/jihoop-lang/jpm) |
+| Build, test and package programs for release | [jbuild](https://github.com/jihoop-lang/jbuild) |
 | Inspect a pipeline before running it | [jsh](https://github.com/jihoop-lang/jsh) |
 | Build a terminal interface | [tui](https://github.com/jihoop-lang/tui) |
 | Publish a manual with runnable examples | [Folio](https://github.com/jihoop-lang/folio) |

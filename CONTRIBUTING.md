@@ -66,6 +66,21 @@ Use `jbuild test greeting/hello` to check just that case. See the
 [jbuild guide](https://github.com/jihoop-lang/jbuild) for table rows,
 native checks, Script blocks and shared setup.
 
+## Development, installation and releases
+
+Use `jbuild build` or `jbuild run` for development. Keep the runtime
+dependencies in the program's manifest. Put test tools in a separate
+manifest such as `testing/jihoop.jihoop`. If a program needs data files,
+declare them in `release.jbuild`. For example, jterm uses
+`tree "@gui/assets" "assets"` to include the fonts from its locked gui revision.
+
+`jpm install NAME` checks for a GitHub release matching the selected commit
+and CPU. When that build is absent, jpm uses `jbuild stage` to prepare one
+host installation. Select `--binary` or `--source` to require a method.
+Only a matching version tag in GitHub Actions runs `jbuild release` to
+publish both Linux packages. The release job skips the development plan
+and test tools. See the [jbuild action](https://github.com/jihoop-lang/jbuild/blob/main/action.yml).
+
 ## Verification
 
 For everyday work, run the cases that exercise the change and any affected
@@ -87,8 +102,9 @@ Run `jbuild -C jterm build` to build [jterm](https://github.com/jihoop-lang/jter
 and `jbuild test jterm:grid/reflow` to check wrapping. A standalone build
 fetches the gui and tui commits in jterm's lock. The workspace build can
 use their local Git histories. With all three checkouts present, run
-`jbuild -C jpm test workspace/jterm` to verify a clean source installation
-with jpm's packaged compiler. Keyboard input uses libxkbcommon.
+`jbuild -C jpm test workspace/jterm` to check the fonts and an offline
+rebuild without jway. jpm's Pages workflow repeats the check with the
+installer's private tools. Keyboard input uses libxkbcommon.
 
 For private display tests, place [jway](https://github.com/jihoop-lang/jway)
 beside gui and jterm. Use the workspace Jihoop and Jihoop Script builds.
