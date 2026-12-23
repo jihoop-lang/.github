@@ -83,9 +83,12 @@ downloads. The commands below are available for manual investigation.
 Use Git with full history, a working PTY, curl, Node.js and the usual
 Linux utilities. Some checks open local sockets. The jway, gui, jterm, libmath
 and homepage suites join the catalog when their checkouts are present.
-With [jterm](https://github.com/jihoop-lang/jterm) beside gui and tui,
-run `jbuild -C jterm build` to build the terminal and `jbuild test jterm:grid/reflow`
-to check line wrapping on resize. Keyboard input uses libxkbcommon.
+Run `jbuild -C jterm build` to build [jterm](https://github.com/jihoop-lang/jterm)
+and `jbuild test jterm:grid/reflow` to check wrapping. A standalone build
+fetches the gui and tui commits in jterm's lock. The workspace build can
+use their local Git histories. With all three checkouts present, run
+`jbuild -C jpm test workspace/jterm` to verify a clean source installation
+with jpm's packaged compiler. Keyboard input uses libxkbcommon.
 
 For private display tests, place [jway](https://github.com/jihoop-lang/jway)
 beside gui and jterm. Use the workspace Jihoop and Jihoop Script builds.
@@ -185,8 +188,11 @@ make the referenced commit available in its source repository.
   exercises interactive tools under a real terminal.
 - Use jsh for interactive examples and pipelines. Keep examples usable
   with a fresh configuration and spell out the programs they require.
-- Publish command metadata in the [jpm registry](https://github.com/jihoop-lang/jpm/blob/main/registry.jpm).
-  Include both English and Korean descriptions.
+- Give a public Jihoop project a root `jihoop.jihoop`. Use Git dependencies
+  and commit `jihoop.lock` for libraries outside the repository. Users can
+  then install it with `jpm install NAME`, and `jpm sync` can discover it.
+  Add English and Korean descriptions, aliases or custom entry points
+  to the [jpm registry](https://github.com/jihoop-lang/jpm/blob/main/registry.jpm).
 - Write manuals with Folio. Preview generated files with `folio serve DIR`.
   Check translated examples and navigation together.
 

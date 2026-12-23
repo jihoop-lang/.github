@@ -39,6 +39,10 @@ build {
     cwd "../jihoop-script/site/builder"
     exec "jihoop" "fetch" "--local" "folio" "../../../folio"
     cwd ".."
+    exec "sh" "-ec" `if test -d jterm && test -d gui; then
+        cd jterm
+        jihoop fetch --local gui ../gui --local tui ../tui
+    fi`
     exec "sh" "-ec" `if test -d libmath; then
         cd libmath/site/builder
         jihoop fetch --local jihoop ../../../jihoop --local folio ../../../folio

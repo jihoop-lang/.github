@@ -80,9 +80,12 @@ Jihoop 릴리스 커밋을 준비한 뒤 해당 버전 태그를 푸시하면
 `jbuild test`는 설치 검사를 포함한 모든 기본 묶음을 실행합니다. 전체 이력이 있는 Git
 저장소와 가상 터미널, curl, Node.js, 기본 Linux 도구가 필요합니다. 일부 검사는
 로컬 소켓을 엽니다. jway, gui, jterm, libmath와 프로젝트 홈페이지는 저장소가 있을 때 목록에 들어갑니다.
-gui와 tui 옆에 [jterm](https://github.com/jihoop-lang/jterm)을 두고
-`jbuild -C jterm build`로 터미널을 빌드합니다. `jbuild test jterm:grid/reflow`로
-창 크기가 바뀔 때 줄이 제대로 재배치되는지 검사합니다. 키보드 입력에는 libxkbcommon을 씁니다.
+`jbuild -C jterm build`로 [jterm](https://github.com/jihoop-lang/jterm)을 빌드하고
+`jbuild test jterm:grid/reflow`로 줄 재배치를 검사합니다. 단독 빌드는 잠금 파일에
+고정된 gui와 tui 커밋을 받습니다. 작업 공간 빌드는 두 저장소의 로컬 Git 이력을
+사용할 수 있습니다. 세 저장소가 모두 있으면 `jbuild -C jpm test workspace/jterm`으로
+배포용 컴파일러가 새로 받은 jterm 소스를 빌드하고 설치하는지 확인하세요.
+키보드 입력에는 libxkbcommon을 씁니다.
 
 전용 화면에서 검사하려면 gui와 jterm 옆에 [jway](https://github.com/jihoop-lang/jway)
 저장소를 두고 작업 공간에서 빌드한 Jihoop과 Jihoop Script를 쓰세요.
@@ -180,7 +183,10 @@ jbuild test jihoop-script:language/argv jpm:cli
 - 빌드와 테스트는 jbuild에 등록합니다. 공용 도우미, 여러 단계가 필요한 검사와 성능 측정에는 Jihoop Script를 사용합니다.
   대화형 도구는 [tui의 공용 PTY 도구](https://github.com/jihoop-lang/tui/tree/main/testing)로 검사합니다.
 - 대화형 예제와 파이프라인에는 jsh를 사용합니다. 기본 설정에서 재현할 수 있도록 필요한 프로그램을 명시합니다.
-- 명령을 배포할 때는 [jpm 목록](https://github.com/jihoop-lang/jpm/blob/main/registry.jpm)에 영어와 한국어 설명을 함께 등록합니다.
+- 공개 프로젝트의 루트에 `jihoop.jihoop`을 둡니다. 저장소 밖의 라이브러리는
+  Git 의존성으로 선언하고 `jihoop.lock`을 함께 커밋하세요. 그러면
+  `jpm install 이름`으로 바로 설치할 수 있고 `jpm sync`로 검색 목록에 추가됩니다.
+  한영 설명, 별칭, 별도 진입점은 [jpm 목록](https://github.com/jihoop-lang/jpm/blob/main/registry.jpm)에 등록합니다.
 - 설명서는 Folio로 만들고 `folio serve DIR`로 결과를 확인합니다. 두 언어의 예제와 탐색 경로를 함께 검사합니다.
 
 변경을 제안하기 전에 관련 테스트를 실행하세요. 테스트를 이식할 때는
