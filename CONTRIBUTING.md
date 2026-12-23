@@ -8,7 +8,7 @@ clone the repositories as siblings on Linux x86-64 or AArch64.
 ```sh
 mkdir jihoop-project
 cd jihoop-project
-for name in .github jbuild jihoop jihoop-script tui gui jterm jpm jsh folio libmath jihoop-lang.github.io; do
+for name in .github jbuild jihoop jihoop-script tui gui jway jterm jpm jsh folio libmath jihoop-lang.github.io; do
     git clone "https://github.com/jihoop-lang/$name.git"
 done
 ln -s .github/AGENTS.md AGENTS.md
@@ -87,8 +87,9 @@ With [jterm](https://github.com/jihoop-lang/jterm) beside gui and tui,
 run `jbuild -C jterm build` to build the terminal and `jbuild test jterm:grid/reflow`
 to check line wrapping on resize. Keyboard input uses libxkbcommon.
 
-For private display tests, place the jway checkout beside gui and jterm.
-Use the workspace Jihoop and Jihoop Script builds. jway is a small Linux
+For private display tests, place [jway](https://github.com/jihoop-lang/jway)
+beside gui and jterm. Use the workspace Jihoop and Jihoop Script builds.
+jway is a small Linux
 Wayland server and includes a headless compositor. Its default build only
 uses Jihoop. The GUI and terminal cases build the server on demand, create
 a private socket and send input through an inherited control channel.

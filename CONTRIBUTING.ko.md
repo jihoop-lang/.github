@@ -8,7 +8,7 @@
 ```sh
 mkdir jihoop-project
 cd jihoop-project
-for name in .github jbuild jihoop jihoop-script tui gui jterm jpm jsh folio libmath jihoop-lang.github.io; do
+for name in .github jbuild jihoop jihoop-script tui gui jway jterm jpm jsh folio libmath jihoop-lang.github.io; do
     git clone "https://github.com/jihoop-lang/$name.git"
 done
 ln -s .github/AGENTS.md AGENTS.md
@@ -84,9 +84,10 @@ gui와 tui 옆에 [jterm](https://github.com/jihoop-lang/jterm)을 두고
 `jbuild -C jterm build`로 터미널을 빌드합니다. `jbuild test jterm:grid/reflow`로
 창 크기가 바뀔 때 줄이 제대로 재배치되는지 검사합니다. 키보드 입력에는 libxkbcommon을 씁니다.
 
-전용 화면에서 검사하려면 gui와 jterm 옆에 jway 저장소를 두고 작업 공간에서
-빌드한 Jihoop과 Jihoop Script를 쓰세요. jway는 헤드리스 컴포지터를 포함하는
-작은 Linux Wayland 서버입니다. 기본 빌드에는 Jihoop만 필요합니다.
+전용 화면에서 검사하려면 gui와 jterm 옆에 [jway](https://github.com/jihoop-lang/jway)
+저장소를 두고 작업 공간에서 빌드한 Jihoop과 Jihoop Script를 쓰세요.
+jway는 헤드리스 컴포지터를 포함하는 작은 Linux Wayland 서버입니다.
+기본 빌드에는 Jihoop만 필요합니다.
 GUI와 터미널 검사는 필요할 때 서버를 빌드한 뒤 전용 소켓을 열고 상속한
 제어 채널로만 입력을 보냅니다. 앱은 Vulkan으로 그립니다. 다음 명령은
 데스크톱 없이 실행할 수 있습니다.
