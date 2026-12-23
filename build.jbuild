@@ -7,6 +7,7 @@ member jpm "../jpm"
 member jsh "../jsh"
 member folio "../folio"
 member gui "../gui" optional
+member jterm "../jterm" optional
 member libmath "../libmath" optional
 member website "../jihoop-lang.github.io" optional
 

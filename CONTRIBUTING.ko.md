@@ -8,7 +8,7 @@
 ```sh
 mkdir jihoop-project
 cd jihoop-project
-for name in .github jbuild jihoop jihoop-script tui gui jpm jsh folio libmath jihoop-lang.github.io; do
+for name in .github jbuild jihoop jihoop-script tui gui jterm jpm jsh folio libmath jihoop-lang.github.io; do
     git clone "https://github.com/jihoop-lang/$name.git"
 done
 ln -s .github/AGENTS.md AGENTS.md
@@ -79,7 +79,10 @@ Jihoop 릴리스 커밋을 준비한 뒤 해당 버전 태그를 푸시하면
 
 `jbuild test`는 설치 검사를 포함한 모든 기본 묶음을 실행합니다. 전체 이력이 있는 Git
 저장소와 가상 터미널, curl, Node.js, 기본 Linux 도구가 필요합니다. 일부 검사는
-로컬 소켓을 엽니다. gui, libmath와 프로젝트 홈페이지는 저장소가 있을 때 목록에 들어갑니다.
+로컬 소켓을 엽니다. gui, jterm, libmath와 프로젝트 홈페이지는 저장소가 있을 때 목록에 들어갑니다.
+gui와 tui 옆에 [jterm](https://github.com/jihoop-lang/jterm)을 두고
+`jbuild -C jterm build`로 터미널을 빌드합니다. `jbuild test jterm:grid/reflow`로
+창 크기가 바뀔 때 줄이 제대로 재배치되는지 검사합니다. 키보드 입력에는 libxkbcommon을 씁니다.
 
 ```sh
 jbuild test jihoop:bootstrap libmath:script
@@ -97,7 +100,11 @@ jbuild test --all
 `--all`은 **모든 선택 검사**를 포함합니다. `jbuild test --groups`로 각 묶음의
 요구 사항을 확인하세요. 전체 작업 공간에서는 Agda, C 컴파일러와 Vulkan 헤더,
 Vulkan 드라이버, SPIRV-Tools, Wayland와 X11 디스플레이, Xvfb, xdotool, xwd,
-ImageMagick도 사용합니다. gui의 DMA-BUF 가져오기
+ImageMagick도 사용합니다. jterm의 선택 입력 검사에는 xvfb-run, xauth, Tk를
+지원하는 Python, pgrep, Vim, tmux, Weston, wl-clipboard도 필요합니다.
+입력기 검사는 별도의 D-Bus 세션에서 Fcitx 5 또는 IBus와 해당 클라이언트
+라이브러리, 한글 엔진을 사용합니다. Wayland 검사에는 가상 KWin 화면,
+wayland-info, Qt 6 qdbus, Spectacle도 씁니다. gui의 DMA-BUF 가져오기
 검사는 하드웨어 GPU에서 EGL과 GLES 2를 씁니다.
 `:browser`는 `NODE_PATH`에서 `playwright-core`와
 `axe-core`를 찾고 `CHROME`으로 지정한 Chromium을 사용합니다. 로컬 Folio가

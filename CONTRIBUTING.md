@@ -8,7 +8,7 @@ clone the repositories as siblings on Linux x86-64 or AArch64.
 ```sh
 mkdir jihoop-project
 cd jihoop-project
-for name in .github jbuild jihoop jihoop-script tui gui jpm jsh folio libmath jihoop-lang.github.io; do
+for name in .github jbuild jihoop jihoop-script tui gui jterm jpm jsh folio libmath jihoop-lang.github.io; do
     git clone "https://github.com/jihoop-lang/$name.git"
 done
 ln -s .github/AGENTS.md AGENTS.md
@@ -81,8 +81,11 @@ downloads. The commands below are available for manual investigation.
 
 `jbuild test` runs the regular groups, including installation checks.
 Use Git with full history, a working PTY, curl, Node.js and the usual
-Linux utilities. Some checks open local sockets. The gui, libmath and
-homepage suites join the catalog when their checkouts are present.
+Linux utilities. Some checks open local sockets. The gui, jterm, libmath
+and homepage suites join the catalog when their checkouts are present.
+With [jterm](https://github.com/jihoop-lang/jterm) beside gui and tui,
+run `jbuild -C jterm build` to build the terminal and `jbuild test jterm:grid/reflow`
+to check line wrapping on resize. Keyboard input uses libxkbcommon.
 
 ```sh
 jbuild test jihoop:bootstrap libmath:script
@@ -100,7 +103,11 @@ The site checks use the historical release pinned by the manual.
 `--all` includes **every** optional group. Run `jbuild test --groups` to
 see the requirements. For a complete workspace these include Agda, C and
 Vulkan headers, a Vulkan driver, SPIRV-Tools, Wayland and X11 displays,
-Xvfb, xdotool, xwd and ImageMagick.
+Xvfb, xdotool, xwd and ImageMagick. The optional jterm interaction tests
+also use xvfb-run, xauth, Python with Tk, pgrep, Vim, tmux, Weston and
+wl-clipboard. The desktop input checks need private D-Bus sessions,
+Fcitx 5 or IBus with its client library and Hangul engine. The Wayland
+cases also cover virtual KWin, wayland-info, Qt 6 qdbus and Spectacle.
 The gui DMA-BUF import check uses EGL and GLES 2 on a hardware GPU.
 For `:browser`, put `playwright-core`
 and `axe-core` on `NODE_PATH` and set `CHROME` to Chromium. The local Folio
