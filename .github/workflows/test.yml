@@ -24,7 +24,7 @@ jobs:
       - name: Prepare sibling repositories with full lock history
         working-directory: workspace
         run: |
-          for repo in jbuild jihoop jihoop-script tui jpm jsh folio libmath; do
+          for repo in jbuild jihoop jihoop-script tui compress jpm jsh folio libmath; do
             git clone --quiet "https://github.com/jihoop-lang/$repo.git" "$repo"
           done
       - name: Exercise the temporary installation

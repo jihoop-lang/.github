@@ -22,9 +22,10 @@ The shared [agent guide](AGENTS.md) lives in the .github checkout. Keep
 your existing workspace guide if you have one. The first command builds
 jbuild from the bundled Jihoop seed without Script. `jbuild build` then
 builds both languages and the applications, using local Git histories to
-reproduce their locks. `jbuild test installed` installs into a temporary
-prefix and exercises the installed compilers, libraries, jbuild, jpm, jsh
-and Folio together.
+reproduce their locks. Include the compress checkout for jpm 0.2.0 even
+when skipping the image and GUI projects. `jbuild test installed` uses a
+temporary prefix to exercise the installed compilers, libraries, jbuild,
+jpm, jsh and Folio together.
 
 ## Find and run tests
 
@@ -74,11 +75,14 @@ manifest such as `testing/jihoop.jihoop`. If a program needs data files,
 declare them in `release.jbuild`. For example, jterm uses
 `tree "@gui/assets" "assets"` to include the fonts from its locked gui revision.
 
-`jpm install NAME` checks for a GitHub release matching the selected commit
-and CPU. When that build is absent, jpm uses `jbuild stage` to prepare one
-host installation. Select `--binary` or `--source` to require a method.
-Only a matching version tag in GitHub Actions runs `jbuild release` to
-publish both Linux packages. The release job skips the development plan
+`jpm install NAME` checks for a GitHub release matching the selected commit,
+CPU and operating system. When that build is absent, jpm uses `jbuild stage`
+to prepare one host installation. Select `--binary` or `--source` to require
+a method.
+On a matching version tag, GitHub Actions runs `jbuild release` for Linux
+x86-64 and AArch64. For each additional supported host, add
+`target "aarch64-macos"` or `target "x86_64-windows"` to `release.jbuild`.
+Use jbuild 0.2.0 or later. The release job skips the development plan
 and test tools. See the [jbuild action](https://github.com/jihoop-lang/jbuild/blob/main/action.yml).
 
 ## Verification
@@ -175,9 +179,10 @@ constraint, give a minimal example, its impact and where to fix it.
 
 ### Trying a local dependency change
 
-Use the selector in the consumer's manifest. The following examples assume
-the changes are committed on the declared branch. Local fetches preserve
-the public URL and do not consult the remote.
+Use the selector in the consumer's manifest. For a tag or revision, first
+set it to the new tag or commit in `jihoop.jihoop`. For a branch, commit
+your work on that branch. Local fetches preserve the public URL and do
+not consult the remote.
 
 For a tui change used by the jpm browser, run these commands from the
 workspace root after `jbuild build`.

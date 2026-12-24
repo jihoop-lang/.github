@@ -36,7 +36,7 @@ build {
     cwd "../jsh/testing"
     exec "jihoop" "fetch" "--local" "tui" "../../tui"
     cwd "../jpm"
-    exec "jihoop" "fetch" "--local" "jihoop" "../jihoop" "--local" "tui" "../tui"
+    exec "jihoop" "fetch" "--local" "jihoop" "../jihoop" "--local" "tui" "../tui" "--local" "compress" "../compress"
     cwd "../jihoop/site/builder"
     exec "jihoop" "fetch" "--local" "folio" "../../../folio"
     cwd "../jihoop-script/site/builder"

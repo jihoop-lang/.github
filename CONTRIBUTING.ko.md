@@ -21,7 +21,8 @@ jbuild test installed
 공통 [에이전트 지침](AGENTS.md)은 .github 저장소에 있습니다. 기존 작업 공간 지침이
 있으면 그대로 사용하세요. `./jbuild/bootstrap`은 Jihoop에 포함된 시드만으로
 jbuild를 만듭니다. `jbuild build`는 각 잠금 파일의 커밋을 이웃 저장소의 Git
-이력에서 가져와 두 언어와 앱을 빌드합니다. `jbuild test installed`는 임시 경로에
+이력에서 가져와 두 언어와 앱을 빌드합니다. 이미지와 GUI 프로젝트를 생략해도
+jpm 0.2.0에 필요한 compress 저장소는 준비하세요. `jbuild test installed`는 임시 경로에
 컴파일러와 라이브러리, jbuild, jpm, jsh, Folio를 설치해 함께 검사합니다.
 사용자가 설치한 도구는 그대로 둡니다.
 
@@ -71,11 +72,13 @@ group greeting "명령줄 인사" {
 매니페스트에 둡니다. 설치할 데이터 파일은 `release.jbuild`에 선언합니다.
 예를 들어 jterm은 `tree "@gui/assets" "assets"`로 고정된 gui 커밋의 글꼴을 포함합니다.
 
-`jpm install 이름`은 선택한 커밋과 CPU에 맞는 GitHub 릴리스를 찾습니다.
+`jpm install 이름`은 선택한 커밋, CPU와 운영체제에 맞는 GitHub 릴리스를 찾습니다.
 해당 빌드가 없으면 jpm이 `jbuild stage`를 호출해 현재 컴퓨터용 설치 파일을
 만듭니다. 한 가지 방식만 쓰려면 `--binary` 또는 `--source`를 지정하세요.
 패키지 버전과 일치하는 태그를 푸시했을 때만 GitHub Actions에서
-`jbuild release`를 실행해 Linux 패키지 두 개를 게시합니다.
+`jbuild release`를 실행해 Linux x86-64와 AArch64 패키지를 게시합니다.
+jbuild 0.2.0부터는 추가로 지원하는 호스트에 맞춰 `release.jbuild`에
+`target "aarch64-macos"` 또는 `target "x86_64-windows"`를 선언할 수 있습니다.
 릴리스 작업은 개발용 계획과 테스트 도구를 건너뜁니다.
 [jbuild 액션](https://github.com/jihoop-lang/jbuild/blob/main/action.yml)을 참고하세요.
 
@@ -173,7 +176,8 @@ tui에서 글자 경계 계산을 검사하세요. 공통 편집 기능을 tui�
 ### 로컬에서 의존성 변경 시험하기
 
 의존성을 쓰는 프로젝트의 매니페스트가 지정한 버전을 기준으로 삼습니다.
-아래 예제는 지정한 브랜치에 변경 사항을 커밋한 경우입니다. 로컬에서 가져오면
+태그나 커밋을 고정했다면 먼저 `jihoop.jihoop`에 새 태그나 커밋을 지정하세요.
+브랜치를 지정했다면 해당 브랜치에 변경 사항을 커밋합니다. 로컬에서 가져오면
 원본 URL은 유지하고 원격 저장소에 접속하지 않습니다.
 
 jpm의 패키지 탐색 화면에서 쓰는 tui 기능을 바꿨다면 `jbuild build`를 마친 뒤
