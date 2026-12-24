@@ -8,7 +8,7 @@
 ```sh
 mkdir jihoop-project
 cd jihoop-project
-for name in .github jbuild jihoop jihoop-script tui gui jway jterm jem jpm jsh folio libmath jihoop-lang.github.io; do
+for name in .github jbuild jihoop jihoop-script tui compress image gui jway jterm jem jpm jsh folio libmath jihoop-lang.github.io; do
     git clone "https://github.com/jihoop-lang/$name.git"
 done
 ln -s .github/AGENTS.md AGENTS.md
@@ -94,19 +94,23 @@ Jihoop 릴리스 커밋을 준비한 뒤 해당 버전 태그를 푸시하면
 
 `jbuild test`는 설치 검사를 포함한 모든 기본 묶음을 실행합니다. 전체 이력이 있는 Git
 저장소와 가상 터미널, curl, Node.js, 기본 Linux 도구가 필요합니다. 일부 검사는
-로컬 소켓을 엽니다. jway, gui, jterm, jem, libmath와 프로젝트 홈페이지는 저장소가 있을 때 목록에 들어갑니다.
+로컬 소켓을 엽니다. jway, compress, image, gui, jterm, jem, libmath와 프로젝트
+홈페이지는 저장소가 있을 때 목록에 들어갑니다.
 `jbuild -C jterm build`로 [jterm](https://github.com/jihoop-lang/jterm)을 빌드하고
 `jbuild test jterm:grid/reflow`로 줄 재배치를 검사합니다. 단독 빌드는 잠금 파일에
-고정된 gui와 tui 커밋을 받습니다. 작업 공간 빌드는 두 저장소의 로컬 Git 이력을
-사용할 수 있습니다. 세 저장소가 모두 있으면 `jbuild -C jpm test workspace/jterm`으로
+고정된 compress, image, gui, tui 릴리스를 받습니다. 작업 공간 빌드는 각 저장소의
+로컬 Git 이력을 사용할 수 있습니다. jterm 옆에 이 저장소가 모두 있으면
+`jbuild -C jpm test workspace/jterm`으로
 설치한 글꼴과 jway 없는 오프라인 재빌드를 확인하세요. jpm Pages 워크플로에서는
 설치기 전용 도구로도 같은 과정을 확인합니다.
 키보드 입력에는 libxkbcommon을 씁니다.
 
-[Jem](https://github.com/jihoop-lang/jem)을 gui, tui, jterm 옆에 두면
-`jbuild build`가 세 저장소에서 편집기의 잠금 파일에 지정된 커밋을 가져옵니다.
+[Jem](https://github.com/jihoop-lang/jem)을 jterm 및 그 의존성 옆에 두면
+`jbuild build`가 각 저장소에서 편집기의 잠금 파일에 지정된 커밋을 가져옵니다.
 `jbuild -C jem build`로 편집기를 빌드하고 `jbuild test jem:buffers/state`로
 버퍼마다 커서 위치와 실행 취소 기록이 유지되는지 확인하세요.
+`jbuild test image:codecs/memory gui:images/player jterm:images/inline jem:buffers/images`로
+이미지 디코딩과 재생, 두 앱의 이미지 처리를 확인하세요.
 
 전용 화면에서 검사하려면 gui와 jterm 옆에 [jway](https://github.com/jihoop-lang/jway)
 저장소를 두고 작업 공간에서 빌드한 Jihoop과 Jihoop Script를 쓰세요.

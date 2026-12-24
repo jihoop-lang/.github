@@ -8,7 +8,7 @@ clone the repositories as siblings on Linux x86-64 or AArch64.
 ```sh
 mkdir jihoop-project
 cd jihoop-project
-for name in .github jbuild jihoop jihoop-script tui gui jway jterm jem jpm jsh folio libmath jihoop-lang.github.io; do
+for name in .github jbuild jihoop jihoop-script tui compress image gui jway jterm jem jpm jsh folio libmath jihoop-lang.github.io; do
     git clone "https://github.com/jihoop-lang/$name.git"
 done
 ln -s .github/AGENTS.md AGENTS.md
@@ -96,20 +96,24 @@ downloads. The commands below are available for manual investigation.
 
 `jbuild test` runs the regular groups, including installation checks.
 Use Git with full history, a working PTY, curl, Node.js and the usual
-Linux utilities. Some checks open local sockets. The jway, gui, jterm, jem, libmath
-and homepage suites join the catalog when their checkouts are present.
+Linux utilities. Some checks open local sockets. The jway, compress, image,
+gui, jterm, jem, libmath and homepage suites join the catalog when their
+checkouts are present.
 Run `jbuild -C jterm build` to build [jterm](https://github.com/jihoop-lang/jterm)
 and `jbuild test jterm:grid/reflow` to check wrapping. A standalone build
-fetches the gui and tui commits in jterm's lock. The workspace build can
-use their local Git histories. With all three checkouts present, run
+fetches the compress, image, gui and tui releases in jterm's lock. The
+workspace build can use their local Git histories. With these checkouts
+beside jterm, run
 `jbuild -C jpm test workspace/jterm` to check the fonts and an offline
 rebuild without jway. jpm's Pages workflow repeats the check with the
 installer's private tools. Keyboard input uses libxkbcommon.
 
-With [Jem](https://github.com/jihoop-lang/jem) beside gui, tui and jterm,
+With [Jem](https://github.com/jihoop-lang/jem) beside jterm and its dependencies,
 `jbuild build` fetches the editor's locked commits from those checkouts.
 Run `jbuild -C jem build` to build the editor and `jbuild test jem:buffers/state`
 to check that each buffer keeps its own cursor and undo history.
+Use `jbuild test image:codecs/memory gui:images/player jterm:images/inline jem:buffers/images`
+to check image decoding, playback and the two applications.
 
 For private display tests, place [jway](https://github.com/jihoop-lang/jway)
 beside gui and jterm. Use the workspace Jihoop and Jihoop Script builds.

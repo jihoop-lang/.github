@@ -7,6 +7,8 @@ member jpm "../jpm"
 member jsh "../jsh"
 member folio "../folio"
 member jway "../jway" optional
+member compress "../compress" optional
+member image "../image" optional
 member gui "../gui" optional
 member jterm "../jterm" optional
 member jem "../jem" optional
@@ -40,14 +42,16 @@ build {
     cwd "../jihoop-script/site/builder"
     exec "jihoop" "fetch" "--local" "folio" "../../../folio"
     cwd ".."
-    exec "sh" "-ec" `if test -d jterm && test -d gui; then
-        cd jterm
-        jihoop fetch --local gui ../gui --local tui ../tui
-    fi`
-    exec "sh" "-ec" `if test -d jem && test -d gui && test -d tui && test -d jterm; then
-        cd jem
-        jihoop fetch --local gui ../gui --local tui ../tui --local jterm ../jterm
-    fi`
+    exec "sh" "-ec" `test -d compress && test -d image || exit 0
+        (cd image && jihoop fetch --local compress ../compress)
+        test -d gui || exit 0
+        set -- --local compress ../compress --local image ../image
+        (cd gui && jihoop fetch "$@")
+        test -d jterm && test -d tui || exit 0
+        set -- "$@" --local gui ../gui --local tui ../tui
+        (cd jterm && jihoop fetch "$@")
+        test -d jem || exit 0
+        (cd jem && jihoop fetch "$@" --local jterm ../jterm)`
     exec "sh" "-ec" `if test -d libmath; then
         cd libmath/site/builder
         jihoop fetch --local jihoop ../../../jihoop --local folio ../../../folio
