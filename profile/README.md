@@ -1,7 +1,6 @@
 # The Jihoop Project
 
 We build a self-hosted language, a proof kernel and the tools we use to develop them.
-Our native compiler runs on Linux x86-64 and AArch64 and also targets WebAssembly.
 
 [Start here](https://jihoop-lang.github.io/) · [한국어](https://jihoop-lang.github.io/ko/) · [Contribute](https://github.com/jihoop-lang/.github/blob/main/CONTRIBUTING.md) · [Try a program](https://jihoop-lang.github.io/jihoop/#playground)
 
